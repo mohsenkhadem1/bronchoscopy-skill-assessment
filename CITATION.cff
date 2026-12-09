@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying study when using these data or analyses."
+title: "Bronchoscopy Skill Assessment Using Operator Hand Gestures"
+type: software
+authors:
+  - family-names: Deng
+    given-names: Zhaoxing
+  - family-names: Zhang
+    given-names: Francis Xiatian
+  - family-names: Hamilton
+    given-names: Katie
+  - family-names: Bain
+    given-names: Lewis
+  - family-names: Akram
+    given-names: Ahsan A.
+  - family-names: Marshall
+    given-names: Adam
+  - family-names: Dhaliwal
+    given-names: Kevin
+  - family-names: Khadem
+    given-names: Mohsen
+repository-code: "https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment"
+url: "https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/blob/main/paper/main.pdf"
