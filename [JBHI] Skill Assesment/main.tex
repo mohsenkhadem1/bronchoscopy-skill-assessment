@@ -1,0 +1,544 @@
+\documentclass[journal,twoside,web]{ieeecolor} % Prism warning is benign: class file is provided in project.
+\usepackage{generic}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{algorithm,algorithmic}
+\usepackage[hidelinks]{hyperref}
+\usepackage{textcomp}
+\usepackage{subcaption}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\markboth{\hskip25pc Journal of Biomedical and Health Informatic}
+{Author \MakeLowercase{\textit{et al.}}: Title}
+\begin{document}
+\title{Bronchoscopy Skill Assessment Using Operator Hand Gestures}
+\author{Zhaoxing Deng, Francis Xiatian Zhang, Katie Hamilton, Lewis Bain, Ahsan A. Akram,\\ Adam Marshall, Kevin Dhaliwal, and Mohsen Khadem
+\thanks{Z. Deng and M. Khadem are with the School of Informatics and the Baillie Gifford Pandemic Science Hub, Institute for Regeneration and Repair, University of Edinburgh, Edinburgh, UK (e-mail: \{z.deng-10,mohsen.khadem\}@ed.ac.uk).}%
+\thanks{F. X. Zhang, K. Hamilton, L. Bain, A. Akram, and K. Dhaliwal are with the Baillie Gifford Pandemic Science Hub,Institute for Regeneration and Repair, University of Edinburgh, Edinburgh, UK (e-mail: \{francis.zhang,k.hamilton,lewis.bain,ahsan.akram, kev.dhaliwal\}@ed.ac.uk).}%
+\thanks{A. Marshall is with the Royal Infirmary of Edinburgh, Edinburgh, UK (e-mail: adam.marshall@nhs.scot).}%
+}
+
+
+
+\maketitle
+
+\newcommand{\FXZ}[1]{\textcolor{blue}{#1}}
+
+\begin{abstract}
+\emergencystretch=1em
+Bronchoscopy is widely used for  diagnosis and treatment within the lungs. Operator skill strongly influences procedural safety and diagnostic accuracy, yet existing assessment methods remain largely subjective and difficult to scale. We propose a gesture-driven framework for bronchoscopy skill assessment that derives objective performance metrics from operator hand gestures and enables practical clinical deployment.
+Bronchoscopy procedures are recorded using a 6-DoF electromagnetic (EM) tracker to capture bronchoscope tip motion. Using a kinematic model with clinically relevant constraints, expert-like reference trajectories are generated via model predictive control (MPPI). Operator performance is quantified by measuring deviations from these references, including position error, direction misalignment, orientation instability, and unnecessary backward motion.
+These measures are combined into segment-level soft skill scores that supervise a spatiotemporal graph neural network trained on sensorized glove data, enabling  skill prediction from wearable hand-motion data without requiring EM tracking. To validate the proposed framework, we constructed a bronchoscopy skill assessment dataset containing 95 phantom-lung trajectories and conducted in-vivo evaluation with three clinicians performing six procedures, where the method produced stable segment-level scores consistent with expert labels.
+\end{abstract}
+
+
+\begin{IEEEkeywords}
+Bronchoscopy, skill assessment, MPPI, semi-supervised learning, graph neural network
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+
+
+\IEEEPARstart{B}{ronchoscopy} is widely used for the diagnosis and treatment of pulmonary disease. The procedure is performed using a flexible endoscope equipped with a camera, light source, and working channel for biopsy or therapeutic tools \cite{Shah:2018}. Despite its routine use, bronchoscopy carries risks including bronchospasm, bleeding, pneumothorax, and hypoxemia. Complication rates are closely linked to operator experience, with less experienced clinicians demonstrating higher rates of adverse events \cite{Leiten:2016,Stahl:2015, STATHER:2013}. For this reason, bronchoscopy training is extensive and largely experience-driven. For example, the Accreditation Council for Graduate Medical Education (ACGME) recommends that trainees complete at least 100 supervised procedures before being considered competent \cite{Ernst:2015}. However, procedure count alone provides only a coarse proxy for technical proficiency,  while diagnostic accuracy, particularly for tasks such as tissue sampling, also depends strongly on operator skill \cite{Wahidi2010}. Together, these factors highlight the need for reliable and objective methods to assess performance and support skill development. 
+
+\begin{figure}[t!]
+	\centering
+	\begin{subfigure}[b]{1\columnwidth}
+		\centering
+		\includegraphics[width=\linewidth]{figures/experiment.jpg}
+		\caption{}
+		\label{fig:experiment_setup_a}
+	\end{subfigure}\hfill
+	\begin{subfigure}[b]{0.8\columnwidth}
+		\centering
+		\includegraphics[width=\linewidth]{figures/overall_pred.jpg}
+		\caption{}
+		\label{fig:experiment_setup_b}
+	\end{subfigure}
+	\caption{(a) Overview of the data collection setup for the proposed bronchoscopy skill assessment dataset, including phantom and clinical trials. (b) Example summary of predicted segment-level skill scores across 95 bronchoscopy sessions in the phantom-lung cohort. The results illustrate higher and more consistent scores for experts and greater variability for novices.}
+\label{fig:experiment_setup}
+\end{figure}
+
+In parallel, robotic bronchoscopy platforms are increasingly being adopted in clinical practice, including systems such as the Ion Endoluminal System (Intuitive Surgical) and the Monarch Platform (Auris Health) \cite{Fielding2019Ion,Chaddha2019Monarch}. While these platforms aim to enhance navigation accuracy, extend reach into peripheral lung regions, and improve procedural stability, they do not eliminate the need for a human operator. As robotic-assisted bronchoscopy expands, it becomes critical to ensure consistent operator performance and to enable structured skill transfer between conventional and robotic workflows. This evolution further underscores the importance of objective, quantitative skill assessment methods that are applicable across both manual and robotic bronchoscopy workflows.
+
+\subsection{Related Work}
+\label{sec:relatedwork}
+Most research on quantitative surgical skill assessment targets minimally invasive procedures such as laparoscopic surgery. A widely used benchmark is the JHU-ISI Gesture and Skill Assessment Working Set (JIGSAWS), which provides synchronized kinematic and video recordings from robotic laparoscopic training tasks for gesture recognition and skill classification \cite{gao2014jhu, Ahmidi:2017}. 
+JIGSAWS-based studies have progressed from handcrafted features and traditional learning methods \cite{Fard:2018} to deep spatiotemporal models that capture complex surgical motion patterns~\cite{liu2021towards,li2022surgical,anastasiou2023keep,zhang2024cwt, atoum2025multi}. 
+However, these works are centered on robotic laparoscopy, where instruments are explicitly visible and well-defined, and therefore do not address the challenges of flexible endoscopy. In flexible endoscopy, instruments are often implicitly observed from the operator’s actions while navigating through branching and deformable anatomy \cite{rosell2012motion}.
+
+An alternative, more scalable path to clinical deployment is direct analysis of operator gestures, which represent the underlying source of instrument motion. Recent studies have explored vision-based modeling of human motion and gestures. For example, pose-based motion features extracted from surgical videos have been shown to correlate with nontechnical skill ratings in real operating room settings~\cite{harari2024deep}. Similarly, spatiotemporal transformer models have been proposed to recognize surgical gestures directly from the operator's hand-motion video streams~\cite{Ma2024TransSG}. While these approaches demonstrate the potential of human-centric motion analysis, they remain largely vision-only and task-specific, and do not explicitly model the fine-grained hand gestures involved in tool manipulation during flexible endoscopy. Moreover, considering the intrinsic hysteresis of bronchoscopic instruments~\cite{reilink2013image}, purely vision-based operator gesture analysis may be insufficient for reliable skill assessment in flexible endoscopy.
+
+Beyond methodological limitations, a key reason why current approaches remain limited in flexible endoscopy is the lack of suitable datasets. A widely used benchmark is the JHU-ISI Gesture and Skill Assessment Working Set (JIGSAWS), which provides synchronized kinematic and video recordings from robotic laparoscopic training tasks for gesture recognition and skill classification \cite{gao2014jhu,Ahmidi:2017}. However, this dataset is restricted to robotic laparoscopic training scenarios and mainly provides vision and kinematic signals from controlled bench-top environments. Similarly, the HeiChole benchmark~\cite{wagner2023comparative} provides surgical videos with annotations of instrument presence and actions, but does not include detailed human motion. As a result, the limited availability of datasets capturing fine-grained human motion remains a major bottleneck for advancing human-centric skill assessment in flexible endoscopy.
+
+Overall, most existing studies are not designed for bronchoscopy procedures, and quantitative gesture-based skill assessment remains largely unexplored in this domain. To the best of our knowledge, our prior work~\cite{Deng2025} is one of the few studies investigating bronchoscopy skill assessment; however, it was limited to a small phantom-lung cohort (6 operators) and relied on external electromagnetic tracking. Moreover, that study primarily focused on the instrument trajectory rather than the operator's hand gestures. These limitations highlight the need for a more scalable and human-centric framework. In this work, we extend this research direction by developing a gesture-aware assessment framework and introducing a larger benchmark dataset to support systematic evaluation.
+
+
+\subsection{Objective and Contribution}
+\label{sec:objective_contribution}
+
+\begin{figure}[t]
+    \includegraphics[width=\columnwidth]{figures/pipeline.jpg}
+\caption{Pipeline overview. Bronchoscopy procedures are recorded using a 6-DoF electromagnetic (EM) tracker and motion capture gloves to capture bronchoscope tip motion and hand gestures. Expert-like reference paths are generated via a specific kinematic model and model predictive path integral technique. Deviations from these references are converted into segment-level skill scores, i.e., pseudo-labels. These scores supervise a spatiotemporal graph neural network trained on sensorized glove data, enabling skill prediction from hand-motion signals without EM tracking at deployment.}
+    \label{fig:pipeline}
+\end{figure}
+
+These limitations in previous work motivate the development of a scalable framework for bronchoscopy skill assessment that directly models operator hand gestures and enables systematic evaluation through a dedicated dataset. Our objective is to develop an objective, interpretable, and clinically deployable framework for bronchoscopy skill assessment using practical sensing technologies.  Fig.~\ref{fig:experiment_setup} illustrates the experimental setup used for phantom and clinical data collection, together with an example summary of results from the collected dataset.
+
+An overview of the proposed pipeline is shown in Fig.~\ref{fig:pipeline}. In this pipeline, EM-tracked bronchoscope trajectories from phantom experiments are modeled under nonholonomic motion constraints to generate expert-like reference paths. Deviations from these references are converted into segment-level soft skill scores via a semi-supervised refinement process. These scores supervise a spatiotemporal graph convolutional network (ST-GCN) trained on glove-based hand-motion data, enabling skill prediction from wearable sensing alone. The framework is validated on both phantom and clinical procedures performed by operators with varying expertise.
+
+To the best of our knowledge, this is the first gesture-driven framework for bronchoscopy skill assessment and the first open dataset in this domain combining phantom and clinical procedures with synchronized glove data.
+
+Our main contributions are:
+\begin{enumerate}
+    \item We introduce a kinematic model of bronchoscope navigation that captures nonholonomic motion constraints and enables quantitative deviation analysis of deviations from expert navigation behavior.
+    \item We propose a semi-supervised framework that generates expert-like reference trajectories and converts their deviations into segment-level soft skill scores for training data-driven models.
+    \item We develop a spatiotemporal graph convolutional network (ST-GCN) that predicts bronchoscopy skill directly from hand-motion graphs, enabling deployment without electromagnetic tracking.
+    \item We release a bronchoscopy skill assessment dataset combining phantom and clinical procedures to support reproducible research in gesture-based skill assessment.
+\end{enumerate}
+
+\section{Methodology}
+In this section, we first describe the nonholonomic kinematic model used to represent expert bronchoscope steering (Section~\ref{sec:kinematic_model_optimal_bronchoscopy}). We then present the MPPI controller that employs the model to generate expert-like reference trajectories from EM-tracked waypoints (Section~\ref{sec:simulating_expert_mppi}). Then, we explain how segment-level skill labels are computed by comparing operator trajectories to these references (Sections~\ref{sec:waypoint_guided_mppi_trajectory_generation} --\ref{sec:iter_skill_score_estimation}). These labels are then used to train the glove-based skill-prediction model (Section~\ref{sec:glove_skill_prediction}).
+
+\subsection{Kinematic Model of Optimal Bronchoscopy}
+\label{sec:kinematic_model_optimal_bronchoscopy}
+
+
+\begin{figure}[t]
+    \includegraphics[width=\columnwidth]{figures/frames_updated.png}
+    \caption{A schematic of our kinematic model. It is assumed that an expert bronchoscopist can smoothly follow the airway centerline by simultaneously bending the bronchoscope’s articulated tip while advancing it through the lumen. In contrast, a novice tends to exhibit less smooth movements, leading to increased tissue contact, especially around bifurcations. 
+    Following this assumption, we propose an optimal bronchoscope steering model that behaves similarly to an expert. Motion of the bronchoscope tip is defined with reference to an inertial frame \(O\) fixed at the bronchoscope entry point into a bifurcation. A local body-fixed frame \(B\) is attached to the tip, initially aligned with the inertial frame.}
+    \label{fig:schematic}
+\end{figure}
+
+
+We model bronchoscope tip motion under the assumption that an expert advances smoothly along the airway centerline with minimal unnecessary motion. The tip bends via an articulated lever and rotates axially to change the bending plane, enabling 3D navigation (Fig.~\ref{fig:schematic}).
+
+A local body-fixed frame $\{B\}$ is attached to the tip, and an inertial frame $\{O\}$ is fixed at the tracheal entry (Fig.~\ref{fig:schematic}). The tip position is $\mathbf{p} = [x,y,z]^T$, and the configuration is defined as
+\[
+\mathbf{x} = [x,y,z,\phi,\theta]^T,
+\]
+where $\phi$ and $\theta$ denote roll and pitch. Yaw is assumed negligible ($\psi \approx 0$) since the objective is to follow the airway centerline. The orientation of $\{B\}$ relative to $\{O\}$ is
+
+\begin{equation}
+\mathbf{R}_B^O = 
+\begin{bmatrix}
+C_\theta & -S_\theta & 0 \\
+C_\phi S_\theta & C_\phi C_\theta & -S_\phi \\
+S_\phi S_\theta & S_\phi C_\theta & C_\phi
+\end{bmatrix},
+\label{eq:rotation_matrix}
+\end{equation}
+where $C(\cdot)$ and $S(\cdot)$ denote cosine and sine. Assuming that forward motion occurs only along the local $x$-axis, the inertial velocity must satisfy $\mathbf{R}_B^O [\dot{x}, \ \ \dot{y},  \ \ \dot{z} ]^{T} = [v , \ \ 0, \ \ 0]^{T}$, where $v$ is the insertion velocity. Substituting (\ref{eq:rotation_matrix}) yields two velocity constraints:
+
+\begin{subequations}
+\begin{align}
+- \dot{x} S_\theta + \dot{y} C_\theta C_\phi + \dot{z} C_\theta S_\phi &= 0 \label{eq:constraint1a} \\
+- \dot{y} S_\phi + \dot{z} C_\phi &= 0. \label{eq:constraint1b}
+\end{align}
+\label{eq:constraint1}
+\end{subequations}
+
+
+These are nonholonomic constraints, restricting instantaneous velocities but not positions. In Pfaffian form, $\mathbf{A}(\mathbf{q})\,\dot{\mathbf{q}} = 0$. The admissible velocities of the bronchoscope tip lie in the null space of $\mathbf{A}$. This yields a reduced kinematic model that spans the null space of $\mathbf{A}$:
+
+\begin{equation}
+\dot{\mathbf{x}}=
+\begin{bmatrix}
+\cos\theta & 0 & 0\\
+\sin\theta\cos\phi & 0 & 0\\
+\sin\theta\sin\phi & 0 & 0\\
+0 & 1 & 0\\
+0 & 0 & 1
+\end{bmatrix}
+\begin{bmatrix}v\\ \omega\\ \gamma\end{bmatrix},
+\label{eq:kinematic_model}
+\end{equation}
+where $v$ is the insertion speed, $\omega$ is the axial twist rate, and $\gamma$ is the bending rate. This model defines admissible expert-like motion and forms the basis for generating reference trajectories for skill evaluation in the next section.
+
+\subsection{Simulating Expert via Model-Predictive Path Integral}
+\label{sec:simulating_expert_mppi}
+
+In this study, we generate expert-like reference trajectories using a Model Predictive Path Integral (MPPI) controller \cite{WilliamsMPPI2017a}. MPPI is a sampling-based optimal control method that optimizes a finite-horizon control sequence by (i) sampling noisy control rollouts around a nominal sequence, (ii) evaluating their costs, and (iii) updating the nominal controls via an exponentially weighted average that favors low-cost rollouts \cite{WilliamsMPPI2017a}. We adopt MPPI because it naturally handles complex cost terms and the nonholonomic constraints derived in the previous section.
+
+Consider a discrete-time state-action system:
+\begin{equation}
+\mathbf{x}_{t+1} = \mathbf{F}(\mathbf{x}_{t}, \mathbf{u}_{t})
+\end{equation}
+where $\mathbf{x}_t$ is the state and $\mathbf{u}_t = [v_t,\ \ \omega_t, \ \ \gamma_t]^T$ is the control input. MPPI samples $K$ control sequences $U = (\mathbf{u}_t)_{t=0}^{T-1}$ over a horizon of $T$ steps by perturbing a nominal sequence $\bar{U} = (\bar{\mathbf{u}}_t)_{t=0}^{T-1}$ with Gaussian noise, i.e., $\mathbf{u}_t=\bar{\mathbf{u}}_t+\epsilon_t$, $\epsilon_t\sim\mathcal{N}(0,\Sigma_t)$. Each sampled sequence is rolled out through \eqref{eq:kinematic_model} to obtain a trajectory $X=(\mathbf{x}_t)_{t=0}^{T}$. Given a stage cost $c(\mathbf{x}_t,\mathbf{u}_t)$ and terminal cost $\phi(\mathbf{x}_T)$, the trajectory cost is:
+\begin{equation}
+S(U;\mathbf{x}_0)=\phi(\mathbf{x}_T)+\sum_{t=0}^{T-1}c(\mathbf{x}_t,\mathbf{u}_t).
+\end{equation}
+For notational simplicity, we write $S(U)$ when $\mathbf{x}_0$ is fixed.
+
+MPPI reformulates the objective of minimizing the trajectory cost as one of minimizing the Kullback--Leibler (KL) divergence between a proposal distribution and the optimal distribution over controls \cite{Theodorou2010}. Using importance sampling, the optimal controls can be expressed as an expectation under the proposal distribution $\mathbb{Q}$:
+\begin{equation}
+    \mathbf{u}_t^{*} = \mathbb{E}_{\mathbb{Q}}(w(U)\mathbf{u}_{t})
+\end{equation}
+and the importance sampling weight $w(U)$ can be written as:
+\begin{equation}
+w(U)=\frac{1}{\eta}\exp\!\left(-\frac{1}{\lambda}\left(S(U)-\rho\right)\right),
+\end{equation}
+where $\eta$ is a normalizing constant, $\lambda$ is the temperature parameter, and $\rho=\min_k S(U^k)$ is the minimum sampled cost.
+
+The detailed MPPI procedure used in this work is summarized in Algorithm~\ref{alg:mppi_controller} and is discussed in the next section.
+
+
+\subsection{Waypoint-guided MPPI trajectory generation}
+\label{sec:waypoint_guided_mppi_trajectory_generation}
+
+Our goal is to generate an expert-like reference trajectory from a single demonstration. The generated trajectory must span the entire task, from start to finish. This can be challenging because operators's trajectories varies much and involves lots of backward movements and jitty motions. We use the following algorithmic techniques to guarantee smooth trajectory generation.
+
+\textbf{Downsampling by Arc-length}
+
+Since the ideal trajectory is not directly observable, we guide MPPI using waypoints, which are obtained by sampling at specific arc-length intervals.
+
+\textbf{Setting Heading Directions}
+
+We fit a B-spline~\cite{Lynch1} through the waypoints to obtain a smooth, differentiable reference path. This ensures consistent tangent (heading) information along the path, enhancing rollout stability when defining direction- and smoothness-related costs.
+
+\textbf{Adding Cost for Backward Movements}
+
+The downsampled waypoints may still include long backward motions (e.g., retracting to explore another branch). To discourage this, we introduce a backward-motion penalty, $c_{back}$. For each segment between consecutive waypoints, we compute the start heading, motion direction, and current heading. If the angle between the start heading and motion direction is below $120^\circ$ (the maximum bronchoscope bending), forward motion is preferred. Backward or reversing motions, however, incur a significant cost.
+
+\textbf{Combining Different Costs}
+
+We also introduce $c_{dir}$ to penalize heading misalignment with waypoint derivatives and $c_{vel}$ to regularize rapid changes in control inputs. The base term, $c_{state}$, is a quadratic cost on $\mathbf{x}_t$ and $\mathbf{u}_t$.
+
+Therefore, the total stage cost function is defined as 
+\begin{equation} c(\mathbf{x}_t, \mathbf{v}_t) = c_{state}+c_{back}+c_{dir}+c_{vel},
+\end{equation}
+and the final cost function is 
+\begin{equation}
+\phi(\mathbf{x}_T)=\phi_{state}(\mathbf{x}_T)+c_{dir}.
+\end{equation}
+
+Here, $\mathbf{u}_t$ denotes the nominal control input at time step $t$, and $\mathbf{v}_t=\mathbf{u}_t+\epsilon_t$ is the perturbed control used for rollouts in MPPI (Algorithm~\ref{alg:mppi_controller}), where $\epsilon_t\sim\mathcal{N}(0,\Sigma)$.
+
+\begin{algorithm}[H]
+\caption{MPPI controller (MPPI)}\label{alg:mppi_controller}
+\begin{algorithmic}
+\STATE {\textbf{Input}:} $\mathbf{F}$, $g$: Transition Model, clamping function;
+\STATE $K$: Number of samples;
+\STATE $T$: Number of time steps;
+\STATE $U \gets(\mathbf{u}_0,\mathbf{u}_1, ..., \mathbf{u}_{T-1})$: Initial control sequence;
+\STATE $\Sigma, \phi, c, \lambda, \gamma$ : Cost functions and parameters
+\WHILE{\textit{convergence criteria not satisfied}}{
+\STATE $\mathbf{x}_0\gets$ ObserveSystemState();
+\FOR {$k = 0$ To $K-1$} {
+\STATE $\mathbf{x}\gets\mathbf{x}_0$;
+\STATE Sample $\mathcal{E}^k=(\epsilon_0^k, \epsilon_1^k,...,\epsilon_{T-1}^k)$, $\epsilon_t^k \in \mathcal{N}(0, \Sigma)$;
+\FOR{$t = 1$ To $T$}{
+     \STATE $\mathbf{v}_{t-1} = \mathbf{u}_{t-1}+ \epsilon_{t-1}^k$;
+     \STATE $S_k += c(\mathbf{x}, \mathbf{v}_{t-1})+\gamma(\mathbf{u}_{t-1}-\mathbf{\bar{u}})\Sigma^{-1}\mathbf{v}_{t-1}$;
+     \STATE $\mathbf{x}\gets\mathbf{F}(\mathbf{x},g(\mathbf{v}_{t-1}), \Delta t)$;
+     }
+\ENDFOR
+\STATE $S_k += \phi(\mathbf{x})$;
+}
+\ENDFOR
+\STATE $\rho \gets \min_k [S_k]$;
+\STATE $\eta \gets \sum_{k=0}^{K-1}\exp(-\frac{1}{\lambda}(S_k-\rho))$;
+\FOR{$k = 0$ To $K-1$}{
+\STATE $w_k = \frac{1}{\eta}\exp(-\frac{1}{\lambda}(S_k-\rho))$;
+}
+\ENDFOR
+\FOR{$t = 0$ To $T-1$}{
+\STATE  $U \gets U + \text{MovingAverage}(\sum_{k=0}^{K-1}w_k\mathcal{E}^k)$;
+}
+\ENDFOR
+\STATE SendToRobot($\mathbf{u}_0$);
+\FOR{$t = 1$ To $T-1$}{
+\STATE $\mathbf{u}_{t-1}\gets\mathbf{u}_{t}$;
+    }
+\ENDFOR
+\STATE $\mathbf{u} = \text{Initialize()}$;
+}
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:mppi_controller} summarizes the MPPI controller used to generate expert-like reference trajectories. Starting from the observed state $\mathbf{x}_0$, MPPI samples $K$ control sequences over a horizon $T$ by perturbing a nominal sequence with Gaussian noise, rolls out each sequence through the system dynamics in \eqref{eq:kinematic_model}, and evaluates its trajectory cost. The stage cost combines state and control penalties with task-specific terms that discourage backward motion and enforce heading consistency with the waypoint-guided reference, while a control-variation penalty promotes smoothness. The nominal controls are then updated by an exponentially weighted average that emphasizes low-cost rollouts, yielding stable reference trajectories that satisfy the kinematic constraints.
+
+\subsection{Iterative skill-score estimation}
+\label{sec:iter_skill_score_estimation}
+\subsubsection{Segmentation of trajectories}
+
+To capture the varying performance characteristics along a trajectory, which may include both smooth and irregular segments, we employ a segmentation-based approach. Specifically, a moving-window technique is used to divide each full trajectory into localized segments. Each segment is defined by a fixed time window $T_w$ and a consistent stride $T_s$. Given the fixed sampling rate of the EMT data, the number of data points within each segment, denoted $N_T$, remains constant. 
+
+To compare original trajectories with the MPPI trajectories, an alignment step is required, as the difference in velocities leads to a mismatch in time indices between the two trajectories. We achieve alignment by projecting points from the original trajectories onto the corresponding MPPI trajectories. 
+
+The projection process involves two main steps:
+
+\begin{enumerate}
+    \item \textbf{Identify the Relevant Interval:} For each point on the original trajectory within a specific time window, we determine its interval index, $I_{i}$. This index corresponds to the sequential order of the waypoint interval in the original trajectory to which the point belongs.
+    \item \textbf{Perform the Projection:} The point is then projected onto the closest point on the $I_{i}$-th interval of the MPPI trajectory, which is treated as a polyline.
+\end{enumerate}
+
+Through this process, we obtain a set of aligned segment pairs consisting of original-trajectory segments and their corresponding MPPI-trajectory segments.
+
+\subsubsection{Performance Features}
+\label{sec:performance_features}
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=0.8\columnwidth]{figures/planning2.png}
+	\caption{Schematic of the proposed classification framework. Starting from the operator’s initial pose $x(0)$, an MPPI-generated trajectory is produced that satisfies the nonholonomic constraints of the kinematic model. Deviations between the operator trajectory and the reference trajectory are quantified through positional and orientation-based features ($F_1$, $F_2$, $F_3$, $F_4$). These features serve as discriminative metrics for evaluating operator performance. }
+	\label{fig:planning}
+\end{figure}
+
+To quantify operator proficiency, we evaluate the deviation of each operator-executed trajectory segment from an optimal reference trajectory segment generated by MPPI under the nonholonomic kinematic model. The features used here are similar to those in the previous chapters.
+
+\textbf{Feature 1: Positional Deviation.}  
+The first feature measures the mean squared positional error between the operator trajectory and the MPPI-generated reference trajectory. Each trajectory is uniformly sampled into $4 \times N$ points in time, and the MPPI trajectory is resampled by arc length to ensure alignment with the operator path. The feature for each segment is defined as
+\begin{equation}
+    F_1 = \frac{1}{N}\sum_{i=1}^{N}\left\Vert \Delta \mathbf{p}_i \right\Vert^2,
+\end{equation}
+where $\Delta \mathbf{p}_i = \mathbf{p}_{i}-\hat{\mathbf{p}}_i$ denotes the positional deviation at sample $i$, with $\mathbf{p}_{i}$ representing the operator trajectory points and $\hat{\mathbf{p}}_i$ the corresponding MPPI-generated points (see Fig.~\ref{fig:ch6_planning}). Lower values of $F_1$ indicate closer adherence to the optimal path.  
+
+\textbf{Feature 2: Angle Deviation.}  
+The second feature quantifies the mismatch in heading direction between the operator trajectory and the MPPI reference. Using the same temporal sampling as above, let $\mathbf{v}_j$ and $\hat{\mathbf{v}}_j$ denote the heading vectors of the operator and reference trajectories at point $j$, respectively. The orientation deviation is defined as
+\begin{equation}
+    F_2 = \frac{1}{N} \sum_{j=1}^{N} \arccos\!\left(\frac{\mathbf{v}_j \cdot \hat{\mathbf{v}}_j}{\|\mathbf{v}_j\| \, \|\hat{\mathbf{v}}_j\|}\right),
+\end{equation}
+which measures the average angular misalignment of the operator’s trajectory relative to the optimal reference.
+
+\textbf{Feature 3: Accumulated Turning Angle.} 
+The third feature captures large turning angles in the operator's trajectory that exceed a specified threshold. Let $\mathbf{v}_i$ denote the velocity vector at point $i$. The feature is defined as
+\begin{equation}
+    F_{3} = \sum_{i=2}^{N} \mathrm{max}(0, (\arccos\!\left(\frac{\mathbf{v}_{i-1} \cdot \mathbf{v}_i}{\|\mathbf{v}_{i-1}\| \, \|\mathbf{v}_i\|}\right)-\mathrm{threshold})).
+    \label{eq:ch6_orientation_fluctuation}
+\end{equation}
+Large turning angles indicate abrupt or unstable motions, which are more typical of novice operators. 
+
+\textbf{Feature 4: Backward movement.}
+This feature quantifies unnecessary backward motion by counting how often the trajectory locally moves opposite to its nominal forward progression along the reference path. We parameterize each trajectory point by its arc-length coordinate $s_i$ along the full path. Within a given MPPI segment, we normalize $s$ and compute the discrete increment $\Delta s_i = s_{i+1}-s_i$. A backward segment is any maximal consecutive run of indices for which $\Delta s_i<0$, indicating a local reversal along the path. Feature~4 counts the number of such backward runs in the interval:
+\begin{equation}
+ F_{4} = \mathrm{num}\big(\{\Delta s_i<0\}\big),
+\end{equation}
+where $\mathrm{num}(\cdot)$ returns the number of maximal consecutive runs satisfying the condition.
+
+\subsubsection{Iterative classifier}
+\label{sec:iter_class}
+Only full trajectories are labeled (expert vs.\ novice), yet individual trajectories often contain both well- and poorly executed segments. Training a segment-level model directly from these coarse labels would therefore introduce substantial label noise. To mitigate this, we use an iterative label-refinement classifier that gradually updates segment labels toward model-consistent skill scores.
+
+We define the skill score based on probability that a trajectory segment corresponds to expert behavior given its input features:
+
+\begin{equation}
+    P_{\text{skill}} = P(\text{Expert} | \text{Features}).
+\end{equation}
+Segment-level labels are initialized from the full-trajectory annotation, i.e., $y_0\in\{0,1\}$ for all segments in a trajectory. At iteration $i$, a logistic classifier is trained to predict the expertise probability $P_{\text{skill}} = f(\text{Features})$. (In practice, both a 2-layer MLP and a logistic classifier can yield similar results, but the logistic classifier produces more stable behavior.)
+
+Labels are then updated via the following formula:
+\begin{equation}
+    y_{i}= \alpha\, y_{i-1} + (1 - \alpha)\, P_{\text{skill}},
+\end{equation}
+where $\alpha\in[0,1]$ controls the update rate. Large $\alpha$ keeps the labels close to their previous values (stable early training), while smaller $\alpha$ allows the labels to adapt more strongly to the model predictions.
+
+After convergence, we use the final iteration model and report $P_{\text{skill}}$ as a representation of skills. To ensure reasonable skill scores between $[0, 1]$, we scale the probabilities in the dataset such that the best "top 5\%" map to a score of "0.95" and the worst "bottom 5\%" map to a score of "0.05", with all other probabilities linearly mapped to corresponding scores. Therefore,
+\begin{equation}
+    \text{scores} = \text{Scale}(P_{\text{skill}}).
+\end{equation}
+
+\subsection{Glove-based skill prediction from hand-gesture data}
+\label{sec:glove_skill_prediction}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.9\columnwidth]{figures/network.png}
+    \caption{
+    ST-GCN architecture for glove-based skill prediction. The graph-construction block converts time-synchronized glove signals into a skeletal graph representation. The output tensor is $\mathbf{X} \in \mathbb{R}^{C \times T \times N \times 2}$, where 
+    $C$ denotes the number of input channels, $T$ the number of time steps, and $N$ is the number of points per segment. The last dimension corresponds to the left and right gloves.  Each ST-GCN layer performs spatial graph convolution followed by temporal convolution. At the end of the ST-GCN, a fully connected layer and a sigmoid activation to produce a segment-level skill probability $\hat{y} \in [0,1]$. In our implementation, $C=3$, $T=49$ (3\,s window at 16\,Hz with the initial frame included), and $N=16$.
+    }
+    \label{fig:glove_and_stgcn}
+\end{figure}
+
+\subsubsection{Graph model for hand}
+The hands control bronchoscope manipulation, and their motion directly affects the quality of the resulting navigation trajectories. Hand movements consist primarily of joint articulations and wrist rotations, which can be recorded using wearable motion sensors. Because these joints and wrist are connected through the anatomical structure of the hand, their relationships can be naturally represented as a skeletal graph, as illustrated in Fig. \ref{fig:glove_and_stgcn}.
+
+In this graph representation, each node corresponds to a measured joint (including the wrist). The node feature vector contains the glove-reported joint signals (e.g., joint bend/spread angles and wrist orientation) at each time step. To model coordinated hand activity, both hands are represented within a single graph by constructing two disconnected subgraphs corresponding to the left and right hands. This results in a block-diagonal adjacency matrix, meaning no edges exist between joints of different hands. Although structurally independent, both hands are processed synchronously because their node features share the same temporal axis.
+
+\subsubsection{ST-GCN for skill prediction}
+\label{sec:stgcn_skill_prediction}
+We use Spatial-Temporal Graph Convolutional Networks (ST-GCN)~\cite{YanSTGCN2018} as the backbone model for processing glove data. ST-GCN extends graph convolution to spatiotemporal skeletal data by applying graph convolution across hand-joint neighbors (spatial) and 1D convolution across time (temporal). In each time frame, the spatial graph convolutions are performed over neighboring nodes. The graph convolution for one ST-GCN layer can be expressed as
+\begin{equation}
+    \mathbf{f}_{out} = \mathbf{\Lambda}^{-\frac{1}{2}}(\mathbf{A}+\mathbf{I})\mathbf{\Lambda}^{-\frac{1}{2}}\mathbf{f}_{in}\mathbf{W},
+\end{equation}
+where $\mathbf{A}$ is the adjacency matrix for the spatial graph, $\mathbf{W}$ is the weight matrix formed by weight vectors over multiple output channels, and $\mathrm{\Lambda}^{ii}=\sum_{j}(A^{ij}+I^{ij})$. Following the graph convolution operations, 1D convolutions are applied to capture temporal dependencies. 
+
+After applying ST-GCN to each hand, we concatenate the ST-GCN outputs of each hand to jointly represent the spatiotemporal dynamics of both hands. A 2-layer MLP or logistic classifier is applied to predict the final label. The network outputs a segment-level skill score and is trained to predict soft skill labels produced by the iterative classifier (Section~\ref{sec:iter_class}) from glove-only inputs, enabling skill assessment without EM tracking during deployment.
+
+\section{Experiments}
+We evaluate the proposed framework on two datasets: a phantom-lung dataset and a real clinical dataset. The phantom dataset is used to train and evaluate the MPPI-based reference trajectory generation and the ST-GCN skill prediction model, while the clinical dataset is used to assess the generalization of the glove-based skill prediction framework in real procedures.
+
+
+\subsection{Phantom-Lung Data Collection}
+The phantom-lung dataset was collected using a standard bronchoscope (aScope 4 Broncho, Ambu A/S, Denmark) on a bronchoscopy training model (KOKEN Co., Ltd., Japan), as shown in Fig.~\ref{fig:controls}. The bronchoscope was instrumented with a 6-DoF electromagnetic tracking (EMT) sensor (NDI 610060, Northern Digital Inc., Canada) at the distal tip to record 3D position and orientation, together with synchronized hand-motion data from Xsens gloves (Xsens Technologies B.V., The Netherlands). A camera and two LED light sources are integrated at the distal end of the bronchoscope, and the proximal connector is attached to a monitor that records the endoscopic video stream at $1080$p resolution and $30$Hz. The operator controls the bronchoscope through insertion, bending, and axial rotation of the handle. The phantom model was fixed within the working volume of the EM field generator to enable stable EMT recording during navigation.
+
+
+
+\begin{figure}[t!]
+	\centering
+	\includegraphics[width=1\columnwidth]{figures/emperiments_setup.pdf}
+	\caption{Two groups of tasks on the phantom lung. The arrowed lines in (a) and (b) indicate the trajectories for each task.}
+	\label{fig:controls}
+\end{figure}
+
+Both expert and novice operators were asked to complete six standardized navigation tasks designed to cover the main pulmonary subsegments and common airway branching patterns encountered in routine bronchoscopy (Fig.~\ref{fig:controls}). The tasks were organized into two groups (Tasks~1--3 and Tasks~4--6), with Group~2 mirroring the target regions and branching patterns of Group~1 to provide a matched set of trajectories with similar anatomical difficulty.
+
+Before data collection, all participants were given a $10$-minute familiarization period to practice scope insertion, tip articulation, and navigation in the phantom lung and to reduce the effect of initial adaptation on the recorded trajectories. Each operator then performed three of the six tasks, repeating each selected task three times under the same protocol. Trajectories were labeled at the full-trajectory level based on operator experience: expert operators were clinicians who routinely perform bronchoscopy in practice, whereas novice operators had limited bronchoscopy experience. In total, 95 trajectories were obtained and labeled as expert or novice.
+
+
+\subsection{Implementation Details}
+The implementation details focus on the two main components of our framework: the MPPI-based reference trajectory generation and the ST-GCN skill prediction model.
+\subsubsection{MPPI Configuration}
+\label{sec:mppi_simulation}
+As described in Section II, EMT data are used to compute reference expert-like trajectories, which serve as the basis for skill score estimation. The parameters of the MPPI controller are critical for generating realistic trajectories and, consequently, directly affect the accuracy of skill score computation. Therefore, careful selection of these parameters is essential. The associated parameters are listed in Table~\ref{tab:mppi_para}.
+
+\begin{table}
+\centering
+\caption{MPPI Parameters}
+\begin{tabular}{ccc}
+\hline
+Param & Value & Unit \\
+\hline
+K & 1000 & sample \\
+T & 30 & step \\
+$\Delta T$ & 0.06 & sec \\
+$\lambda$ & 5 & - \\
+$\alpha$ & 0.98 & - \\
+Max Abs. speed & 25.0 & mm/s \\
+Max Bend Speed & 2.2 & rad/s \\
+Max Rot. Speed & 4.5 & rad/s \\
+$\Sigma$ & diag(12.5, 1.1, 2.25) & - \\
+Stage Cost Weights & [10.0, 10.0, 10.0] & - \\
+Control Cost Weights & [0., 25.0, 8.0] & - \\
+Terminal cost Weights & [10.0, 10.0, 10.0] & - \\
+Dir Cost Param & 80.0 & - \\
+Back Cost Param & 1e5 & - \\
+Vel. Cost Param & 2.0 & - \\
+Pos. Tolerance & 3 & mm \\
+\hline
+\label{tab:mppi_para}
+\end{tabular}
+\end{table}
+
+
+\subsubsection{ST-GCN Training Setup}
+\label{sec:glove_data_processing_stgcn}
+A sliding window of $3$~s with a stride of $1.5$~s was used to segment the glove motion sequences. An iterative classifier (8 iterations), described in Section~\ref{sec:iter_class}, was then trained to assign skill scores to each segment. The network consists of four ST-GCN layers with channel dimensions $3 \rightarrow 64 \rightarrow 64 \rightarrow 64 \rightarrow 64$ and a temporal kernel size of 9, followed by a final MLP with 64 neurons or a logistic classifier. For regression, we use mean squared error (MSE) loss and optimize the model using AdamW with an initial learning rate of $4 \times 10^{-4}$ and weight decay of $1 \times 10^{-4}$. The model is trained for 200 epochs.
+
+
+\begin{figure}[t!]
+	\centering
+	\includegraphics[width=1\columnwidth]{figures/expert-vs-novice.png}
+\caption{Four example trajectories (expert and novice) in 3D compared against the MPPI-generated reference path. Actual trajectories are color-coded by predicted segment score (yellow = 1, good; purple = 0, poor). The classifier's overall score aligns with operator expertise while revealing fine-grained deviations, such as unstable movements by experts and smooth maneuvers by novices.}
+\label{fig:expert_vs_novice}
+\end{figure}
+
+
+\begin{figure}[tb]
+	\centering
+	\includegraphics[width=1\columnwidth]{figures/boxplot_all.png}
+	\caption{Box plot of predicted skill scores for each operator. Scores are computed over sliding windows along each trajectory, and the box summarizes the resulting distribution.}
+	\label{fig:box_plot_all}
+\end{figure}
+
+\subsection{Phantom-Lung Experimental Results}
+We evaluate the proposed framework on the phantom-lung dataset to analyze segment-level trajectory behavior and operator-level skill distributions.
+
+
+\subsubsection{Segment-level trajectory analysis}
+Fig.~\ref{fig:expert_vs_novice} illustrates example trajectories against the MPPI reference. The predicted score drops in regions with abrupt direction changes, backward motion, or larger deviations from the reference path, while smooth segments receive higher scores. Importantly, novices can sometimes execute clean segments and experts can occasionally perform poorly, especially in anatomically challenging regions such as tight bifurcations or sharp turns. This supports the need for segment-level assessment rather than a single global label.
+
+
+\subsubsection{Operator-level skill distribution} 
+Fig.~\ref{fig:box_plot_all} summarizes predicted scores across operators. The distributions align with overall skill level, with experts showing higher medians and tighter variability. Some novices achieve relatively high medians, reflecting prior experience, but their distributions typically remain wider with larger variance than expert operators. These results motivate granular scoring: it captures both strong and weak segments within the same operator and provides actionable feedback for targeted training.
+
+
+\begin{figure}[t!]
+	\centering
+	\includegraphics[width=1\columnwidth]{figures/glove_pred.jpg}
+\caption{Example of predicted skill score versus expert annotation on clinical data. The time axis spans from reaching the trachea (start) to reaching the intended target to perform a task such as lavage or sampling (end). Because the clinical annotation was binary, the continuous glove prediction was thresholded to yield a binary label (scores below 0.4 indicate low skill). The figure shows the continuous prediction, its thresholded version, and the expert annotation.}
+	\label{fig:glove_pred}
+\end{figure}
+
+
+
+\begin{table}[t]
+\centering
+\caption{Agreement between expert annotation and thresholded glove prediction for the example in Fig.~\ref{fig:glove_pred}.}
+\label{tab:glove_pred_metrics}
+\begin{tabular}{l c}
+\hline
+Metric & Value \\
+\hline
+Intersection over Union (IoU) & 0.788 \\
+Precision & 0.719 \\
+Recall & 0.755 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Clinical Dataset and Validation}
+\label{sec:clinical_validation}
+The clinical dataset was recorded in the study ``A Feasibility Study of Procedural Skills Transfer in Bronchoscopy'' (IRAS ID: 298512) using an Olympus bronchoscope (Olympus, Japan).
+In the clinical dataset, only glove and video data were recorded.
+To evaluate the effectiveness of the proposed method, operational data were additionally collected in a real clinical environment. Clinicians were asked to wear Xsens gloves while performing bronchoscopy procedures on patients. In this setting, the use of the EMT sensor was not permitted; therefore, only synchronized endoscopic video data and glove motion data were collected.
+In total, data from $6$ procedures performed by three clinicians were acquired. The glove data were segmented using a $3$s sliding time window with a stride of $1$s. The ST-GCN model trained in the previous subsection was then applied to predict skill scores for the corresponding trajectory segments.
+
+Fig.~\ref{fig:glove_pred} shows a clinical example comparing the thresholded glove-based prediction (blue) with the expert's binary annotation (black). An expert clinician reviewed the bronchoscopy videos and assigned binary scores, where $1$ indicates good performance and $0$ marks errors such as missing the intended branch, losing the view due to collision, or brushing against the airway walls instead of maintaining a central path. Because the clinical labels are binary, the continuous glove score is thresholded at a value of $0.4$, selected on the phantom dataset to best match binary classification performance and applied unchanged to the clinical data. The plotted curves are time-aligned sequences from the same procedure segment, enabling direct comparison between model predictions and expert assessment.
+
+Agreement for this example is summarized in Table~\ref{tab:glove_pred_metrics}. The IoU between the prediction and the expert annotation reached $0.788$, indicating substantial overlap. Precision ($0.719$) reflects the fraction of predicted positives that match the annotated events, while recall ($0.755$) indicates the proportion of expert-marked segments captured by the model. The high recall suggests that most clinically relevant events are detected, whereas the slightly lower precision reflects occasional over-triggering. Overall, the metrics indicate good alignment between model predictions and expert judgment.
+
+\section{Conclusion}
+We presented a clinically deployable framework for bronchoscopy skill assessment that links optimal-control–based reference modeling with glove-only skill prediction. Expert-like trajectories generated via MPPI enable interpretable segment-level scores, which supervise an ST-GCN trained on hand-motion graphs. The resulting model discriminates expertise in phantom data and produces stable, clinically coherent score trajectories in initial in-vivo cases, supporting its use for objective assessment and targeted feedback. By leveraging wearable sensing rather than external tracking at deployment, the approach is practical for routine training and evaluation, and it is readily extensible to related flexible endoscopy procedures such as colonoscopy and gastroscopy.
+
+Limitations mainly relate to the current scope of the collected data. Although the dataset contains a relatively large number of trajectories, the number of individual clinicians remains limited, and broader operator diversity would further strengthen the evaluation of gesture-based skill assessment methods. In addition, the reference trajectories are generated using MPPI under the proposed kinematic model, which provides a consistent and interpretable basis for deviation-based skill analysis. However, navigation strategies may vary across clinicians and anatomical conditions, and incorporating more diverse reference patterns could further improve the robustness of skill evaluation. Future work will expand the dataset to include more operators and clinical scenarios and investigate adaptive reference modeling strategies.
+
+\section*{Acknowledgment}
+This work was supported by the UKRI Medical Research Council under Grants MR/T023252/1 and MR/Y011694/1 and by the Baillie Gifford Pandemic Science Hub. Clinical human data were collected under the research study \emph{A Feasibility Study of Procedural Skills Transfer in Bronchoscopy} (IRAS ID: 298512).%
+\section*{References}
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,References}
+
+% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{First A. Author} (Fellow, IEEE) and all authors may include 
+% biographies. Biographies are
+% often not included in conference-related papers.
+% This author is an IEEE Fellow. The first paragraph
+% may contain a place and/or date of birth (list
+% place, then date). Next, the author’s educational
+% background is listed. The degrees should be listed
+% with type of degree in what field, which institution,
+% city, state, and country, and year the degree was
+% earned. The author’s major field of study should
+% be lower-cased.
+
+% The second paragraph uses the pronoun of the person (he or she) and
+% not the author’s last name. It lists military and work experience, including
+% summer and fellowship jobs. Job titles are capitalized. The current job must
+% have a location; previous positions may be listed without one. Information
+% concerning previous publications may be included. Try not to list more than
+% three books or published articles. The format for listing publishers of a book
+% within the biography is: title of book (publisher name, year) similar to a
+% reference. Current and previous research interests end the paragraph.
+
+% The third paragraph begins with the author’s title and last name (e.g.,
+% Dr. Smith, Prof. Jones, Mr. Kajor, Ms. Hunter). List any memberships in
+% professional societies other than the IEEE. Finally, list any awards and work
+% for IEEE committees and publications. If a photograph is provided, it should
+% be of good quality, and professional-looking.
+% \end{IEEEbiography}
+
+% \begin{IEEEbiographynophoto}{Second B. Author,} photograph and biography not available at the
+% time of publication.
+% \end{IEEEbiographynophoto}
+
+% \begin{IEEEbiographynophoto}{Third C. Author Jr.} (Member, IEEE), photograph and biography not available at the
+% time of publication.
+% \end{IEEEbiographynophoto}
+
+\end{document}
