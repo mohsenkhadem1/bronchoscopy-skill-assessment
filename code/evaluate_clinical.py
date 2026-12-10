@@ -10,7 +10,7 @@ import argparse
 import csv
 from dataclasses import dataclass
 from hashlib import sha256
-from io import BytesIO, StringIO
+from io import StringIO
 from pathlib import Path
 import sys
 from zipfile import ZipFile
@@ -24,6 +24,7 @@ ANNOTATIONS = "data_st_gcn/annotations"
 THRESHOLD = 0.4
 # The digest covers the six prediction dictionaries concatenated in filename order.
 PREDICTIONS_SHA256 = "c91a9b478486b8f765f1226bbbd7ba15b49f504feeeaad2614f7372a63ae5bda"
+WINDOW_SCORES_SHA256 = "9e2a756d4a8758695b484a7d4499dd180b802c014dbdfed6f60e8c76f82e9bab"
 
 
 @dataclass
@@ -52,19 +53,22 @@ def seconds(timestamp):
 def load_cases(anchor):
     """Match each prediction to reviewed time at its start, midpoint or end."""
     cases = {}
+    source = (STUDY / "data/clinical_window_scores.csv").read_bytes()
+    if sha256(source).hexdigest() != WINDOW_SCORES_SHA256:
+        raise ValueError("Clinical window scores differ from the verified release.")
+    series = {}
+    for row in csv.DictReader(StringIO(source.decode())):
+        series.setdefault(row["case"], []).append((int(row["start_ms"]), int(row["end_ms"]), float(row["score"])))
     with ZipFile(ARCHIVE) as archive:
-        paths = sorted(n for n in archive.namelist() if n.endswith("-predictions.npy"))
-        members = [archive.read(n) for n in paths]
-        if sha256(b"".join(members)).hexdigest() != PREDICTIONS_SHA256:
-            raise ValueError("Prediction files differ from the verified study release.")
-
-        for path, member in zip(paths, members):
-            case_id = Path(path).name.removesuffix("-predictions.npy")
-            prediction = np.load(BytesIO(member), allow_pickle=True).item()
-            windows = np.asarray(prediction["time_windows"], dtype=float)
-            scores = np.asarray(prediction["scores"], dtype=float)
-            if (prediction["task_name"] != case_id or scores.ndim != 1
-                    or windows.shape != (scores.size, 2) or not np.isfinite(windows).all()
+        segment_cases = {Path(n).name.removesuffix("-segments.csv") for n in archive.namelist()
+                         if n.startswith(ANNOTATIONS + "/") and n.endswith("-segments.csv")}
+        if series.keys() != segment_cases:
+            raise ValueError("Score cases differ from the reviewed procedures.")
+        for case_id, rows in series.items():
+            data = np.array(rows)
+            windows = data[:, :2] / 1000
+            scores = data[:, 2]
+            if (windows.shape != (scores.size, 2) or not np.isfinite(windows).all()
                     or not np.isfinite(scores).all() or np.any(windows[:, 0] >= windows[:, 1])
                     or np.any(np.diff(windows[:, 0]) <= 0) or np.any((scores < 0) | (scores > 1))):
                 raise ValueError(f"Invalid saved windows or scores for {case_id}.")

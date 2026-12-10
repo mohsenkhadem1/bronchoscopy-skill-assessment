@@ -37,7 +37,7 @@ The example gives a score of **0.838** on CPU. For a batch in the study’s prep
 |---|---|---|
 | Does the choice of reference affect the positional feature? | Five expert and six novice phantom operators, ranked by median squared tip deviation | MPPI ranked 22 of 30 expert–novice pairs correctly (AUC **0.733**). A 17-frame cubic smoother ranked 15 of 30 (**0.500**). |
 | How well do glove scores transfer to new operators? | Fresh fits against phantom targets, with hand-swapped copies kept together | Mean absolute error was **0.195** on 185 held-out windows and **0.278** on 291 windows from three held-out operators. |
-| How closely did clinical predictions agree with expert review? | Six procedures, three clinicians, 1,152 reviewed window midpoints, threshold 0.4 | The model identified **780 of 987 good windows** (79.0%) and **28 of 165 error windows** (17.0%). |
+| How closely did clinical predictions agree with expert review? | Six procedures, three clinicians, 1,152 reviewed window midpoints, threshold 0.4 | The model identified **748 of 987 good windows** (75.8%) and **30 of 165 error windows** (18.2%). |
 
 The phantom scores measure agreement with trajectory-derived targets. The clinical comparison uses independently reviewed procedures. Good windows were common, and the model missed most expert-marked errors. Overlapping windows from the same procedure are dependent observations.
 

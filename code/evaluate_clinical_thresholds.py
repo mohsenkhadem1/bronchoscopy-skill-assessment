@@ -5,10 +5,12 @@ are fixed. Lower scores predict errors. All procedures for one clinician stay in
 one fold. On the other clinicians, choose the threshold with maximum pooled
 balanced accuracy, breaking ties in favour of the threshold closest to 0.4.
 """
+import csv
+
 import numpy as np
 from scipy.stats import rankdata
 
-from evaluate_clinical import THRESHOLD, load_cases
+from evaluate_clinical import STUDY, THRESHOLD, load_cases
 
 
 def binary_counts(scores, error, threshold):
@@ -34,6 +36,26 @@ def fit_threshold(scores, error):
     return max(cuts, key=criterion)
 
 
+def evaluate_expert_scores(cases):
+    """Check the held-out labels and window centres before scoring the directly trained network."""
+    with (STUDY / "results/clinical_expert_held_out.csv").open() as stream:
+        rows = list(csv.DictReader(stream))
+    expected = [(case_id, int(round(2000 * t)), int(label))
+                for case_id, case in cases.items() for t, label in zip(case.timestamps, case.expert_good)]
+    observed = [(r["case"], int(r["start_ms"]) + int(r["end_ms"]), int(r["expert_good"])) for r in rows]
+    if observed != expected:
+        raise ValueError("Direct-training predictions differ from the reviewed midpoint cohort.")
+    scores = np.array([float(r["predicted_good_score"]) for r in rows])
+    if not np.isfinite(scores).all() or np.any((scores < 0) | (scores > 1)):
+        raise ValueError("Invalid directly supervised scores.")
+    error = np.array([label == 0 for _, _, label in observed])
+    tp, fp, fn, tn = binary_counts(scores, error, 0.5)
+    n = error.sum()
+    auc = (rankdata(-scores)[error].sum() - n * (n + 1) / 2) / (n * (~error).sum())
+    print(f"Direct training: error TP/FP/FN/TN {tp}/{fp}/{fn}/{tn}, "
+          f"balanced accuracy {(tp/(tp+fn) + tn/(tn+fp))/2:.3f}, AUROC {auc:.3f}")
+
+
 def main():
     cases = load_cases("midpoint")
     scores = np.concatenate([case.scores for case in cases.values()])
@@ -55,6 +77,7 @@ def main():
     n = error.sum()
     auc = (rankdata(-scores)[error].sum() - n * (n+1)/2) / (n * (~error).sum())
     print(f"Pooled discrimination (lower score predicts error): AUROC {auc:.3f}")
+    evaluate_expert_scores(cases)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,21 @@ python code/evaluate_clinical.py --anchor end
 python code/evaluate_clinical.py --figure build/clinical_agreement.png
 ```
 
-For midpoint scoring the expected good-class counts are TP 780, FP 137, FN 207 and TN 28. For the error class, precision is 0.119 and recall is 0.170. The threshold experiment fits on two clinicians and evaluates the remaining clinician on all their procedures. [Clinical scoring](../code/evaluate_clinical.py) · [Threshold selection](../code/evaluate_clinical_thresholds.py)
+For midpoint scoring the expected good-class counts are TP 748, FP 135, FN 239 and TN 30. For the error class, precision is 0.112 and recall is 0.182. The threshold experiment fits on two clinicians and evaluates the remaining clinician on all their procedures. [Clinical scoring](../code/evaluate_clinical.py) · [Threshold selection](../code/evaluate_clinical_thresholds.py)
+
+### Verify the clinical glove recordings
+
+The public six-case score CSV is sufficient for the clinical table and threshold analysis. With authorised access to the raw ZIP, the following commands reconstruct scores and train the expert-label comparator. Pass local paths for the restricted file and outputs.
+
+```bash
+python code/replay_clinical_gloves.py "$CLINICAL_ZIP" build/clinical_window_scores.csv
+cmp data/clinical_window_scores.csv build/clinical_window_scores.csv
+python code/train_clinical_expert.py "$CLINICAL_ZIP" build/clinical_expert_held_out.csv --device cuda
+```
+
+Replay checks each glove file by SHA-256, both timestamp endpoints and the checkpoint predictions. Five cases reproduce all 1,029 archived scores at four-decimal precision. All 124 archived C2-P3 scores reproduce using C2-P2 input. For C2-P3, the scorer takes the last 49 samples strictly before each scheduled end second (282–364 and 500–540 inclusive) on its own bilateral clock. The same rule recovers every endpoint on the historical C2-P3 schedule. The annotated video and glove streams use elapsed time from their respective recording starts. The files do not establish their physical synchronisation to a video frame. The replay preserves the recorded signs of wrist quaternions. A sign change can yield a large apparent angular velocity even for a small physical rotation.
+
+The expert-label experiment uses the same midpoint windows with all procedures for each test clinician held out. The seed, 15 epochs, batch size and class weighting are fixed before fitting. The reported run used PyTorch 2.11 and CUDA 13.0 on an RTX 5090. GPU and CPU training can differ numerically. At a good-score cutoff of 0.5 the network detected 111 of 165 errors and raised 800 false alerts. Its pooled AUROC was 0.420. [Held-out scores and labels](../results/clinical_expert_held_out.csv)
 
 ## Phantom targets and motion
 
