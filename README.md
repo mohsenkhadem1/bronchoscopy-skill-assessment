@@ -11,7 +11,7 @@ How much can a bronchoscopist’s hand movements tell us about a few seconds of 
 From a Linux x86-64 workstation with Python 3.12 and its virtual environment module:
 
 ```bash
-git clone https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment.git
+git clone https://github.com/SIRGLab/bronchoscopy-skill-assessment.git
 cd bronchoscopy-skill-assessment
 python3.12 -m venv .venv
 source .venv/bin/activate

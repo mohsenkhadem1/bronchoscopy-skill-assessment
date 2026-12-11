@@ -4,12 +4,12 @@ The six case codes match Table II. Each NPZ contains only two numeric arrays: `f
 
 | Procedure | Glove windows | Anonymised procedure video |
 |---|---|---|
-| C2-P2 | [C2-P2.npz](C2-P2.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P2_procedure.mp4) |
-| C2-P3 | [C2-P3.npz](C2-P3.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P3_procedure.mp4) |
-| C2-P6 | [C2-P6.npz](C2-P6.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P6_procedure.mp4) |
-| C4-P1 | [C4-P1.npz](C4-P1.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C4-P1_procedure.mp4) |
-| C5-P1 | [C5-P1.npz](C5-P1.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C5-P1_procedure.mp4) |
-| C5-P2 | [C5-P2.npz](C5-P2.npz) | [MP4](https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C5-P2_procedure.mp4) |
+| C2-P2 | [C2-P2.npz](C2-P2.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P2_procedure.mp4) |
+| C2-P3 | [C2-P3.npz](C2-P3.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P3_procedure.mp4) |
+| C2-P6 | [C2-P6.npz](C2-P6.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C2-P6_procedure.mp4) |
+| C4-P1 | [C4-P1.npz](C4-P1.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C4-P1_procedure.mp4) |
+| C5-P1 | [C5-P1.npz](C5-P1.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C5-P1_procedure.mp4) |
+| C5-P2 | [C5-P2.npz](C5-P2.npz) | [MP4](https://github.com/SIRGLab/bronchoscopy-skill-assessment/releases/download/clinical-data-v1/C5-P2_procedure.mp4) |
 
 Each silent recording retains the endoscopic viewing field. Hidden spans display “Footage removed for anonymity” on the original timeline. The [video index](video_index.csv) records durations, frame counts and reviewed coverage. [Visibility intervals](video_visibility.csv) identify the spans shown and hidden. The release uses the study's elapsed-time alignment. There was no documented shared hardware clock between gloves and video.
 
