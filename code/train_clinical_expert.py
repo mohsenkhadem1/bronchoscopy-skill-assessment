@@ -9,6 +9,7 @@ import torch
 from sklearn.metrics import balanced_accuracy_score, confusion_matrix, roc_auc_score
 from torch.nn import functional as F
 
+from clinical_windows import load_windows
 from evaluate_clinical import load_cases
 from evaluate_stgcn_splits import GloveSTGCN, predict
 from replay_clinical_gloves import replay
@@ -37,7 +38,7 @@ def fit_predict(inputs, labels, train, device, adjacency):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
+    parser.add_argument("archive", nargs="?", type=Path, help="Optional restricted source ZIP instead of the published windows.")
     parser.add_argument("output", type=Path, help="Write held-out window scores as CSV.")
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = parser.parse_args()
@@ -45,7 +46,7 @@ def main():
     torch.use_deterministic_algorithms(True)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-    raw = replay(args.archive)
+    raw = replay(args.archive) if args.archive else load_windows()
     cases = load_cases("midpoint")
 
     inputs, labels, records, operators = [], [], [], []

@@ -1,6 +1,6 @@
 # Clinical glove windows and endoscopic videos
 
-The six case codes match Table II. Each NPZ contains only two numeric arrays: `features` (float32, window × 3 channels × 49 frames × 16 hand nodes × 2 hands) and `bounds_ms` (int64, start and end in milliseconds from the recording origin). Left hand precedes right hand. The 1,153 windows include the one whose midpoint falls outside a reviewed interval. The expert comparison uses the remaining 1,152. The windows preserve the values used for checkpoint inference and clinician-held-out training.
+The six case codes match Table II. Each NPZ contains only two numeric arrays: `features` (float32, window × 3 channels × 49 frames × 16 hand nodes × 2 hands) and `bounds_ms` (int64, start and end in milliseconds from the recording origin). Left hand precedes right hand. The 1,153 windows include the one whose midpoint falls outside a reviewed interval. The expert comparison uses the remaining 1,152. The [reviewed and error intervals](review_intervals.csv) are in elapsed seconds; starts are inclusive and ends exclusive. The windows preserve the values used for checkpoint inference and clinician-held-out training.
 
 | Procedure | Glove windows | Anonymised procedure video |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Bronchoscopy Skill Assessment Using Operator Hand Gestures
 
-**[Read the paper (PDF)](paper/main.pdf)** · [Study data](data/README.md) · [Reproduce the analyses](docs/reproduction.md) · [Clinical results by procedure](results/clinical_agreement.csv)
+**[Read the paper (PDF)](paper/main.pdf)** · [Study data](data/README.md) · [Clinical videos, glove windows and annotations](data/clinical/README.md) · [Reproduce the analyses](docs/reproduction.md) · [Clinical results by procedure](results/clinical_agreement.csv)
 
 How much can a bronchoscopist’s hand movements tell us about a few seconds of navigation? In a lung phantom, we recorded both hands and tracked the bronchoscope tip. A model predictive path integral (MPPI) controller generated a feasible reference for each recorded route. Four motion features and the operator’s experience group supplied local training targets for a spatiotemporal graph convolutional network (ST-GCN). In six patient procedures, we compared glove-only predictions with an expert’s video annotations.
 

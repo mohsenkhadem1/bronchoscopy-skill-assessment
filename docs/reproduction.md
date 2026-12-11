@@ -7,19 +7,19 @@ Run commands from the repository root. The CPU workflow uses CPython 3.12 and th
 | Command | What it computes | Output under `build/` |
 |---|---|---|
 | `python reproduce.py verify` | Checks SHA-256 digests, trial IDs, raw sensor triplets and clinical archive membership using the Python standard library | Verification summary on the console |
-| `python reproduce.py clinical` | Applies the 0.4 threshold to midpoint-aligned predictions and tests clinician-held-out threshold selection | `clinical_agreement.csv`, `clinical_agreement.tex`, `clinical_agreement.pdf`, `clinical_thresholds.txt` |
+| `python reproduce.py clinical` | Replays all six glove tensors, applies the 0.4 threshold to midpoint-aligned predictions and tests clinician-held-out threshold selection | `clinical_checkpoint.txt`, `clinical_agreement.csv`, `clinical_agreement.tex`, `clinical_agreement.pdf`, `clinical_thresholds.txt` |
 | `python reproduce.py phantom` | Checks four features in 924 windows; compares MPPI with smoothing; evaluates label refinement, experience discrimination and a glove-only ridge baseline | `phantom_features.txt`, `label_refinement.txt`, `refinement_rounds.txt`, `glove_ridge.txt` |
 | `python reproduce.py motion` | Replays 16,171 motion updates, reconstructs waypoints and compares sampled candidate costs | `motion_replay.txt`, `waypoints.txt`, `control_costs.txt`, `heading_costs.txt` |
 | `python reproduce.py model` | Loads the saved network, evaluates glove scores and reconstructs the split and first-epoch batch order | `checkpoint.txt`, `split.txt`, `split.csv` |
 | `python reproduce.py sync` | Aligns the two glove streams with valid electromagnetic samples in each of 52 raw phantom trials | `sensors/*.npz`, `sensors/quality.csv` |
-| `python reproduce.py train --device cuda` | Trains fresh networks for 200 epochs per fit | `train_record.txt`, `train_record_fixed.txt`, `train_grouped.txt`, `train_fold_targets.txt` |
+| `python reproduce.py train --device cuda` | Trains the clinical comparator for 15 epochs per fold and fresh phantom networks for 200 epochs per fit | `train_record.txt`, `train_record_fixed.txt`, `train_grouped.txt`, `train_fold_targets.txt` |
 | `python reproduce.py manuscript` | Compiles the LaTeX source and bibliography with Tectonic on the system path | `main.pdf` |
 
 With no arguments, the runner executes the first six rows. The clinical CSV, LaTeX table and split manifest must match the tracked files byte for byte. The motion and feature scripts check numerical tolerances against the archived arrays. Use `--threads N` to set the number of CPU math threads, which defaults to two.
 
 ## Clinical agreement
 
-The clinical inputs are window scores, start/end times and expert-reviewed intervals. A window is eligible when its midpoint falls inside a reviewed segment, including the start and excluding the end. A score below 0.4 predicts error. The CSV gives both classes’ metrics; Table II treats good performance as positive. The pooled row sums the confusion counts before division. Window timing can be explored directly:
+The clinical inputs are the [six-case glove windows and anonymised videos](../data/clinical/README.md), published window scores, recording-relative times and expert-reviewed intervals. Videos are optional for the numerical analyses. The clinical workflow compares every checkpoint prediction with its released four-decimal score, matching both window endpoints before scoring. A window is eligible when its midpoint falls inside a reviewed segment, including the start and excluding the end. A score below 0.4 predicts error. The CSV gives both classes’ metrics; Table II treats good performance as positive. The pooled row sums the confusion counts before division. Window timing can be explored directly:
 
 ```bash
 python code/evaluate_clinical.py --anchor start
@@ -31,12 +31,19 @@ For midpoint scoring the expected good-class counts are TP 748, FP 135, FN 239 a
 
 ### Verify the clinical glove recordings
 
-The public six-case score CSV is sufficient for the clinical table and threshold analysis. With authorised access to the raw ZIP, the following commands reconstruct scores and train the expert-label comparator. Pass local paths for the restricted file and outputs.
+The default clinical workflow runs from the public tensors. To train the expert-supervised comparator from these inputs and compare its predictions to the study run on the documented GPU environment:
 
 ```bash
-python code/replay_clinical_gloves.py "$CLINICAL_ZIP" build/clinical_window_scores.csv
+mkdir -p build
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python code/train_clinical_expert.py build/clinical_expert_held_out.csv --device cuda
+cmp results/clinical_expert_held_out.csv build/clinical_expert_held_out.csv
+```
+
+For an independent reconstruction from authorised source recordings, the following command exports both the model inputs and the window scores:
+
+```bash
+python code/replay_clinical_gloves.py "$CLINICAL_ZIP" build/clinical_window_scores.csv --window-directory build/clinical_windows
 cmp data/clinical_window_scores.csv build/clinical_window_scores.csv
-python code/train_clinical_expert.py "$CLINICAL_ZIP" build/clinical_expert_held_out.csv --device cuda
 ```
 
 Replay checks each glove file by SHA-256, both timestamp endpoints and the checkpoint predictions. Five cases reproduce all 1,029 archived scores at four-decimal precision. All 124 archived C2-P3 scores reproduce using C2-P2 input. For C2-P3, the scorer takes the last 49 samples strictly before each scheduled end second (282–364 and 500–540 inclusive) on its own bilateral clock. The same rule recovers every endpoint on the historical C2-P3 schedule. The annotated video and glove streams use elapsed time from their respective recording starts. The files do not establish their physical synchronisation to a video frame. The replay preserves the recorded signs of wrist quaternions. A sign change can yield a large apparent angular velocity even for a small physical rotation.

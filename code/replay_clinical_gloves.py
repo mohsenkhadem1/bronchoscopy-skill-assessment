@@ -129,12 +129,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path, help="Local restricted ZIP containing the clinical gloves.")
     parser.add_argument("output", type=Path, help="Destination for case IDs, window endpoints and scores.")
+    parser.add_argument("--window-directory", type=Path, help="Export the preprocessed case tensors as numeric NPZ files.")
     args = parser.parse_args()
+    if args.window_directory:
+        args.window_directory.mkdir(parents=True, exist_ok=True)
     results = replay(args.archive)
     with args.output.open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(["case", "start_ms", "end_ms", "score"])
-        for case, (windows, _, scores) in results.items():
+        for case, (windows, inputs, scores) in results.items():
+            if args.window_directory:
+                short_id = case.replace("clinician", "C").replace("patient", "P")
+                np.savez_compressed(args.window_directory / f"{short_id}.npz",
+                                    bounds_ms=windows.astype(np.int64), features=inputs.numpy())
             for (start, end), score in zip(windows, scores):
                 writer.writerow((case, start, end, f"{score:.4f}"))
 

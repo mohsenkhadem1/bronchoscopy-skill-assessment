@@ -65,6 +65,7 @@ def main() -> None:
                     raise ValueError(f"Checksum mismatch: {name}")
             run("verify_data")
         elif group == "clinical":
+            run("clinical_windows", log="clinical_checkpoint.txt")
             run("evaluate_clinical", "--latex-table", output / "clinical_agreement.tex",
                 "--figure", output / "clinical_agreement.pdf", log="clinical_agreement.csv")
             check_identical(ROOT / "results/clinical_agreement.csv", output / "clinical_agreement.csv")
@@ -81,6 +82,8 @@ def main() -> None:
         elif group == "sync":
             run("sync_phantom", output / "sensors")
         elif group == "train":
+            run("train_clinical_expert", output / "clinical_expert_held_out.csv", "--device", args.device,
+                log="clinical_expert_training.txt")
             for name, flags in (("record", ["--historical-refit"]), ("record_fixed", ["--mixed-refit"]),
                                 ("grouped", []), ("fold_targets", ["--fold-targets"])):
                 run("evaluate_stgcn_splits", "--device", args.device, *flags, log=f"train_{name}.txt")

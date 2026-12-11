@@ -6,6 +6,7 @@
 | [phantom_raw_sensors.zip](phantom_raw_sensors.zip) | Electromagnetic tip tracker and bilateral glove CSVs for 52 phantom trials |
 | [phantom_trials.csv](phantom_trials.csv) | One row per retained phantom trial, with experience group, operator, task and paths into the raw ZIP where available |
 | [reconstructed_seed42_split.csv](reconstructed_seed42_split.csv) | One row per original or augmented record, with zero-based indices, partition, counterpart and first-epoch position/batch |
+| [Clinical case files](clinical/README.md) | Model-input tensors for all 1,153 bilateral glove windows, six anonymised MP4 downloads, reviewed and error intervals, video visibility and checksums |
 | [clinical_window_scores.csv](clinical_window_scores.csv) | Six verified case score series with start and end timestamps in milliseconds |
 | [clinical_glove_sources.csv](clinical_glove_sources.csv) | SHA-256 fingerprints of the two restricted source glove streams per procedure |
 | [SHA256SUMS](SHA256SUMS) | SHA-256 digests of the study data files |
