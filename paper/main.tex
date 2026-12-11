@@ -9,6 +9,10 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{textcomp}
 \usepackage{subcaption}
+\captionsetup[figure]{font=footnotesize}
+\captionsetup[table]{font=footnotesize}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
 \def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \markboth{IEEE Journal of Biomedical and Health Informatics}
@@ -80,7 +84,7 @@ An alternative, more scalable path to clinical deployment is direct analysis of 
     \label{fig:pipeline}
 \end{figure}
 
-{We ask three questions. First, how does the measured tip motion deviate from a feasible reference along the route taken in a phantom? Second, can synchronized hand motion serve as the input for predicting a trajectory-derived score? Third, how closely do the glove predictions agree with expert review of patient procedures?} Figure~\ref{fig:pipeline} shows how the data enter each stage. MPPI supplies a reference through waypoints from the observed trial. Four local features and {the trial's experience label} yield estimated segment scores, which supervise the hand-motion network. {Procedure counts and whole-trial experience labels cannot identify the moment an operator had difficulty.} Hand gestures offer a repeatable measure of how the operator manipulated the scope during each short interval. {The route matters when interpreting those gestures because a sharp turn may be appropriate at a branch.} Without expert ratings for each phantom window, we used a feasible reference through the trial's own waypoints to assess position and heading in the context of that route. The gloves record the same hand movements in patients, where tip tracking was unavailable. {Comparing glove predictions with expert video annotations therefore tests whether a score learned in the phantom captures clinically recognisable navigation errors.}
+{We ask three questions. First, how does the measured tip motion deviate from a feasible reference along the route taken in a phantom? Second, can synchronized hand motion serve as the input for predicting a trajectory-derived score? Third, how closely do the glove predictions agree with expert review of patient procedures?} Figure~\ref{fig:pipeline} shows how the data enter each stage. MPPI supplies a reference through waypoints from the observed trial. Four local features and {the trial's experience label} yield estimated segment scores, which supervise the hand-motion network. {Procedure counts and whole-trial experience labels cannot identify the moment an operator had difficulty.} Hand gestures offer a repeatable measure of how the operator manipulated the scope during each short interval. {The route matters when interpreting those gestures because a sharp turn may be appropriate at a branch.} Without expert ratings for each phantom window, we used a feasible reference through the trial's own waypoints to assess position and heading in the context of that route. The gloves record the same hand movements in patients, where tip tracking was unavailable. {Comparing glove predictions with expert video annotations therefore tests whether a score learned in the phantom captures clinically recognisable navigation errors. We publicly release the source code, trained model and study data.\footnote{\url{https://github.com/SIRGLab/bronchoscopy-skill-assessment}}}
 
 \section{Methodology}
 In this section, we first describe the nonholonomic kinematic model used to represent expert bronchoscope steering (Section~\ref{sec:kinematic_model_optimal_bronchoscopy}). We then present the MPPI controller that employs the model to generate expert-like reference trajectories from EM-tracked waypoints (Section~\ref{sec:simulating_expert_mppi}). Then, we explain how segment-level skill labels are computed by comparing operator trajectories to these references (Sections~\ref{sec:waypoint_guided_mppi_trajectory_generation} --\ref{sec:iter_skill_score_estimation}). These labels are then used to train the glove-based skill-prediction model (Section~\ref{sec:glove_skill_prediction}).
@@ -388,7 +392,7 @@ We also tested whether expert annotations could improve the threshold on the sav
 
 {The cohort includes 11 phantom operators and three clinical operators. Device, operator and anatomy effects cannot be separated in this series. Validation of the training targets requires independent segment ratings. The fresh operator holdout shows the difficulty of predicting scores for a new individual. Larger cohorts across devices and sites would permit a more precise estimate of generalisation.}
 
-{The study code and data are available in the SIRG repository.\footnote{\url{https://github.com/SIRGLab/bronchoscopy-skill-assessment}} The release includes the six anonymised clinical videos, preprocessed bilateral glove windows, expert annotation intervals and trained checkpoint.} {It also provides processed phantom data for all 95 trials, raw sensor data for 52 trials, the record-level split manifest, training code and trajectory replay. The repository contains the final manuscript and the analysis code for the reported results~\cite{studyArchive}.}
+{The public release includes the six anonymised clinical videos, preprocessed bilateral glove windows, expert annotation intervals and trained checkpoint.} {It also provides processed phantom data for all 95 trials, raw sensor data for 52 trials, the record-level split manifest, training code and trajectory replay. The repository contains the final manuscript and the analysis code for the reported results~\cite{studyArchive}.}
 
 \section*{{Nomenclature}}
 {Table~\ref{tab:nomenclature} lists the principal abbreviations and variables used in this study.}
@@ -397,11 +401,14 @@ We also tested whether expert annotations could improve the threshold on the sav
 \captionof{table}{Nomenclature}
 \label{tab:nomenclature}
 \footnotesize
+\renewcommand{\arraystretch}{0.92}
 \input{tables/nomenclature}
 \par\endgroup
 
+\noindent\begin{minipage}{\columnwidth}
 \section*{Acknowledgment}
 This work was supported by the UKRI Medical Research Council under Grants MR/T023252/1 and MR/Y011694/1 and by the Baillie Gifford Pandemic Science Hub. Clinical human data were collected under the research study \emph{A Feasibility Study of Procedural Skills Transfer in Bronchoscopy} (IRAS ID: 298512).%
+\end{minipage}\par
 \section*{References}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,References}
