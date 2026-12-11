@@ -73,7 +73,8 @@ $\bar U,\,v_{\rm prev}$ & Nominal control sequence and preceding insertion speed
 $w_k,\,\lambda,\,\rho$ & Rollout weight, MPPI temperature and minimum corrected rollout cost \\
 $\mathbf x,\,\mathbf X$ & Tip pose $(\mathbf p,q)$ and glove input tensor \\
 $y_0,\,y_i,\,\hat y$ & Initial label, refined target and glove-predicted score \\
-$\alpha,\,\beta$ & MPPI parameter (Table~\ref{tab:mppi_para}) and weight on the previous refinement target \\
+$\alpha,\,\gamma$ & MPPI parameter and corresponding correction weight $\gamma=\lambda(1-\alpha)$ \\
+$\beta$ & Weight on the previous refinement target \\
 $\boldsymbol\epsilon_t^k,\,\Sigma$ & Control perturbation in $(v,b,r)$ and its covariance \\
 $\theta_i$ & Angle between measured and reference tip axes (degrees) \\
 $\Phi_{\rm state}$ & Position component of the terminal cost \\
