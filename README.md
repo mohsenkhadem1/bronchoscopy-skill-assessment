@@ -1,6 +1,6 @@
 # Bronchoscopy Skill Assessment Using Operator Hand Gestures
 
-**[Read the paper (PDF)](paper/main.pdf)** · [Study data](data/README.md) · [Clinical videos, glove windows and annotations](data/clinical/README.md) · [Reproduce the analyses](docs/reproduction.md) · [Clinical results by procedure](results/clinical_agreement.csv)
+**[Final manuscript (PDF)](paper/main.pdf)** · [Study data](data/README.md) · [Clinical videos, glove windows and annotations](data/clinical/README.md) · [Run the analyses](docs/reproduction.md) · [Clinical results by procedure](results/clinical_agreement.csv)
 
 How much can a bronchoscopist’s hand movements tell us about a few seconds of navigation? In a lung phantom, we recorded both hands and tracked the bronchoscope tip. A model predictive path integral (MPPI) controller generated a feasible reference for each recorded route. Four motion features and the operator’s experience group supplied local training targets for a spatiotemporal graph convolutional network (ST-GCN). In six patient procedures, we compared glove-only predictions with an expert’s video annotations.
 
@@ -19,7 +19,7 @@ python -m pip install -r requirements-cpu.txt
 python reproduce.py
 ```
 
-Open `build/clinical_agreement.pdf` for the clinical figure, `build/clinical_agreement.csv` for all six procedures, and `build/split.txt` for checkpoint performance. The command verifies input checksums, regenerates the paper’s clinical table, replays the reference trajectories, checks the network and split indices, and synchronises the 52 raw sensor triplets. To run just the clinical comparison, use `python reproduce.py clinical`. Fresh network training has its own command and hardware notes. [Reproduction guide](docs/reproduction.md)
+Open `build/clinical_agreement.pdf` for the clinical figure, `build/clinical_agreement.csv` for all six procedures, and `build/split.txt` for checkpoint performance. The command verifies input checksums, regenerates the paper’s clinical table, replays the reference trajectories, checks the network and split indices, and synchronises the 52 raw sensor triplets. To run just the clinical comparison, use `python reproduce.py clinical`. Fresh network training has its own command and hardware notes. [Analysis guide](docs/reproduction.md)
 
 ## Score a glove window
 

@@ -1,4 +1,4 @@
-# Reproduce the paper
+# Run the study analyses
 
 Run commands from the repository root. The CPU workflow uses CPython 3.12 and the package versions in [requirements-cpu.txt](../requirements-cpu.txt). The [quick start](../README.md#run-the-study) creates the environment. Inputs are included in the clone. All generated outputs go under `build/`; pass `--output PATH` to keep independent runs in different directories.
 
@@ -39,14 +39,14 @@ OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python code/train_clinical_expert.py bu
 cmp results/clinical_expert_held_out.csv build/clinical_expert_held_out.csv
 ```
 
-For an independent reconstruction from authorised source recordings, the following command exports both the model inputs and the window scores:
+For preprocessing from authorised source recordings, the following command exports both the model inputs and the window scores:
 
 ```bash
 python code/replay_clinical_gloves.py "$CLINICAL_ZIP" build/clinical_window_scores.csv --window-directory build/clinical_windows
 cmp data/clinical_window_scores.csv build/clinical_window_scores.csv
 ```
 
-Replay checks each glove file by SHA-256, both timestamp endpoints and the checkpoint predictions. Five cases reproduce all 1,029 archived scores at four-decimal precision. All 124 archived C2-P3 scores reproduce using C2-P2 input. For C2-P3, the scorer takes the last 49 samples strictly before each scheduled end second (282–364 and 500–540 inclusive) on its own bilateral clock. The same rule recovers every endpoint on the historical C2-P3 schedule. The annotated video and glove streams use elapsed time from their respective recording starts. The files do not establish their physical synchronisation to a video frame. The replay preserves the recorded signs of wrist quaternions. A sign change can yield a large apparent angular velocity even for a small physical rotation.
+Replay checks each glove file by SHA-256, both timestamp endpoints and the checkpoint predictions. For five procedures, the checkpoint scores match all 1,029 stored values at four-decimal precision. For C2-P3, the scorer takes the last 49 samples strictly before each scheduled end second (282–364 and 500–540 inclusive) on its own bilateral clock. The same rule recovers every endpoint on the C2-P3 review schedule. The annotated video and glove streams use elapsed time from their respective recording starts. The files do not establish their physical synchronisation to a video frame. The replay preserves the recorded signs of wrist quaternions. A sign change can yield a large apparent angular velocity even for a small physical rotation.
 
 The expert-label experiment uses the same midpoint windows with all procedures for each test clinician held out. The seed, 15 epochs, batch size and class weighting are fixed before fitting. The reported run used PyTorch 2.11 and CUDA 13.0 on an RTX 5090. GPU and CPU training can differ numerically. At a good-score cutoff of 0.5 the network detected 111 of 165 errors and raised 800 false alerts. Its pooled AUROC was 0.420. [Held-out scores and labels](../results/clinical_expert_held_out.csv)
 
@@ -60,7 +60,7 @@ The one-step dynamics test uses each saved pose and applied control. The indepen
 
 Each input has shape **3 channels × 49 frames × 16 nodes × 2 hands**. The checkpoint uses four graph blocks and a sigmoid readout. The seed-42 record split puts 1,478 augmented records in training and 370 in testing. All 11 operators appear in both partitions. Of the 370 test records, 296 have their hand-swapped counterpart in training. The checkpoint gives train MSE 0.00075 and test MSE 0.01202 on that partition.
 
-The `train` command evaluates four configurations. The shared-seed fit uses full-precision targets, holds input normalisation statistics fixed after the first epoch and halves the initial learning rate of 0.0004 after epoch 100. This is a reproducible reconstruction of the training configuration. A fixed-rate fit on the same records provides the comparison for the window and operator experiments. The grouped fits keep each hand swap with its original and evaluate original test windows only. The last command fits targets and target percentiles using only each training fold.
+The `train` command evaluates four configurations. The shared-seed fit uses full-precision targets, holds input normalisation statistics fixed after the first epoch and halves the initial learning rate of 0.0004 after epoch 100. A fixed-rate fit on the same records provides the comparison for the window and operator experiments. The grouped fits keep each hand swap with its original and evaluate original test windows only. The last command fits targets and target percentiles using only each training fold.
 
 | Training evaluation | Test windows or records | Expected result |
 |---|---:|---|
