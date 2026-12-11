@@ -4,6 +4,7 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{tabularx}
 \usepackage{algorithm,algorithmic}
 \usepackage[hidelinks]{hyperref}
 \usepackage{textcomp}
@@ -392,12 +393,15 @@ The cohort includes 11 phantom operators and three clinical operators. Device, o
 The study repository provides archived phantom features and signals, clinical prediction and annotation derivatives, and the trained checkpoint. It contains a subset of the raw phantom data. We provide reconstructed split assignments, a runnable trainer and an independent waypoint and trajectory replay. The historical training and study-specific MPPI source files are unavailable. Archived outputs support reanalysis of the reported results~\cite{studyArchive}.
 
 \section*{Nomenclature}
+Table~\ref{tab:nomenclature} defines the abbreviations and variables used in the text, equations and figures. Units follow each measured quantity.
 
-\textit{Abbreviations.} ACGME, Accreditation Council for Graduate Medical Education. AUC, area under the receiver operating characteristic curve. DoF, degrees of freedom. EM, electromagnetic. EMT, electromagnetic tracking. FN and FP, false negative and false positive. GPU, graphics processing unit. IoU, intersection over union. IRAS, Integrated Research Application System. JIGSAWS, JHU-ISI Gesture and Skill Assessment Working Set. LED, light-emitting diode. MAE, mean absolute error. MPPI, model predictive path integral. MSE, mean squared error. REC, Research Ethics Committee. RMSE, root mean squared error. ROC, receiver operating characteristic. ST-GCN, spatiotemporal graph convolutional network. TN and TP, true negative and true positive. UKRI, UK Research and Innovation.
-
-\textit{Graph and motion symbols.} $A$, normalised adjacency. $a_j$, cumulative chord length at waypoint $j$ (mm). $B$, binary adjacency or tip frame, according to context. $b$, bend rate (rad/s). $C$, input channels. $c_t$, stage cost, with state, reversal, direction and control-variation terms. $D$, degree matrix. $\mathbf{d}_j$, measured displacement (mm). $e_z$, longitudinal unit vector. $F_1$--$F_4$, position error (mm$^2$), heading deviation (degrees), excess turn (radians) and reversal count. $F_{\Delta t}$, discrete pose update. $\mathbf h$, unit direction across a measured window. $i,j,k,t$, sample, waypoint or feature, rollout and horizon indices as specified. $I_i$, waypoint interval index. $J_k$, task cost. $K$, number of sampled control sequences. $N$, number of paired poses, hand nodes or evaluable windows as specified. $N_T$, samples per window. $\mathbf p$, tip position (mm). $P_{\rm skill}$, estimated expert probability. $q$, unit orientation quaternion. $R(q)$, body-to-world rotation. $r$, roll rate (rad/s). $s(a)$, interpolating waypoint spline (mm). $S_k$, rollout cost including the importance-sampling term. $T$, rollout steps or input frames. $T_s,T_w$, window stride and duration (s). $\hat{\mathbf t}_j$, unit spline tangent at waypoint $j$. $\mathbf u,\bar U$, control and nominal sequence. $v,v_{\rm prev}$, current and preceding insertion speeds (mm/s). $w_k$, rollout weight. $\mathbf x$, tip pose. $\mathbf X$, network input tensor. $y_i,\hat y$, refined target and predicted score.
-
-\textit{Greek symbols.} $\alpha$, MPPI configuration parameter reported in Table~\ref{tab:mppi_para}. $\beta$, label-update weight. $\Delta t$, integration step (s). $\Delta\mathbf p_i$, position residual (mm). $\boldsymbol\epsilon,\Sigma$, control perturbation and its covariance. $\theta_i$, heading error (degrees). $\lambda$, MPPI temperature. $\rho$, minimum rollout cost. $\varphi_j$, turn angle (radians). $\Phi$, terminal cost. $\otimes$, Hamilton quaternion product.
+\begin{table*}[!t]
+\centering
+\caption{Nomenclature}
+\label{tab:nomenclature}
+\footnotesize
+\input{tables/nomenclature}
+\end{table*}
 
 \section*{Acknowledgment}
 This work was supported by the UKRI Medical Research Council under Grants MR/T023252/1 and MR/Y011694/1 and by the Baillie Gifford Pandemic Science Hub. Clinical human data were collected under the research study \emph{A Feasibility Study of Procedural Skills Transfer in Bronchoscopy} (IRAS ID: 298512).%
