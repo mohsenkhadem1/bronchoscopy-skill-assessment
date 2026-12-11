@@ -391,16 +391,19 @@ The cohort includes 11 phantom operators and three clinical operators. {Device, 
 
 {Study code and data are available at \url{https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment}. The release includes the six anonymised clinical videos, preprocessed bilateral glove windows, expert annotation intervals and trained checkpoint.} It also provides processed phantom data for all 95 trials, raw sensor data for 52 trials, the record-level split manifest, training code and trajectory replay. The repository contains the final manuscript and the analysis code for the reported results~\cite{studyArchive}.
 
+% Keep the full-width glossary in reading order before the bibliography.
+\twocolumn[{\begin{minipage}{\textwidth}
 \section*{{Nomenclature}}
 {Table~\ref{tab:nomenclature} lists the principal abbreviations and variables used in this study.}
 
-\begin{table*}[!t]
+\par\medskip\begingroup
 \centering
-\caption{Nomenclature}
+\captionof{table}{Nomenclature}
 \label{tab:nomenclature}
 \footnotesize
 \input{tables/nomenclature}
-\end{table*}
+\par\endgroup
+\end{minipage}}]
 
 \section*{Acknowledgment}
 This work was supported by the UKRI Medical Research Council under Grants MR/T023252/1 and MR/Y011694/1 and by the Baillie Gifford Pandemic Science Hub. Clinical human data were collected under the research study \emph{A Feasibility Study of Procedural Skills Transfer in Bronchoscopy} (IRAS ID: 298512).%
