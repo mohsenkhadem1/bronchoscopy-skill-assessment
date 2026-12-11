@@ -244,7 +244,7 @@ We report the classifier probability $P_{\text{skill}}$ {after the fourth round.
 
 \begin{figure}[t]
     \centering
-    \includegraphics[width=0.9\columnwidth]{figures/network.png}
+    \includegraphics[width=1\columnwidth]{figures/network.png}
     \caption{
     ST-GCN architecture for glove-based skill prediction. The graph-construction block converts time-synchronized glove signals into a skeletal graph representation. The output tensor is $\mathbf{X} \in \mathbb{R}^{C \times T \times N \times 2}$, where
     $C$ denotes the number of input channels, $T$ the number of time steps, and $N$ is {the number of joints per hand.} The last dimension corresponds to the left and right gloves.  Each ST-GCN layer performs spatial graph convolution followed by temporal convolution. At the end of the ST-GCN, a fully connected layer and a sigmoid activation {produce} a segment-level skill probability $\hat{y} \in [0,1]$. In our implementation, $C=3$, $T=49$ (3\,s window at 16\,Hz with the initial frame included), and $N=16$.
