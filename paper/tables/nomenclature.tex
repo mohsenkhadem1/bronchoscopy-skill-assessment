@@ -1,60 +1,43 @@
-% Each panel is read from top to bottom. Units follow the quantity they describe.
+% Read each panel from top to bottom. Units follow the corresponding quantity.
 \begin{minipage}[t]{0.48\textwidth}
 \vspace{0pt}
 \begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
 \hline
 \textbf{Term} & \textbf{Abbreviation in full} \\
 \hline
-3D & Three-dimensional \\
-ACGME & Accreditation Council for Graduate Medical Education \\
-AUC, AUROC & Area under the receiver operating characteristic curve \\
+AUC, AUROC & Area under the ROC curve \\
 DoF & Degrees of freedom \\
-EM & Electromagnetic \\
-EMT & Electromagnetic tracking of the bronchoscope tip \\
+EM, EMT & Electromagnetic, electromagnetic tracking \\
 FN, FP & False negative, false positive \\
-GPU & Graphics processing unit \\
 IoU & Intersection over union \\
-IRAS & Integrated Research Application System \\
-JHU-ISI & Johns Hopkins University--Intuitive Surgical, Inc. \\
 JIGSAWS & JHU-ISI Gesture and Skill Assessment Working Set \\
-LED & Light-emitting diode \\
 MAE & Mean absolute error \\
 MPPI & Model predictive path integral \\
-MSE & Mean squared error \\
-NDI & Northern Digital Inc. \\
-REC & Research Ethics Committee \\
-RMSE & Root mean squared error \\
+MSE, RMSE & Mean squared error, root mean squared error \\
 ROC & Receiver operating characteristic \\
 ST-GCN & Spatiotemporal graph convolutional network \\
 TN, TP & True negative, true positive \\
-UKRI & UK Research and Innovation \\
 \hline
 \end{tabularx}
 
-\vspace{0.8em}
+\vspace{0.5em}
 \begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Symbol} & \textbf{Variables and indices} \\
+\textbf{Symbol} & \textbf{Variables and notation} \\
 \hline
-$a,\,a_j$ & Spline chord-length parameter and its value at waypoint $j$ (mm) \\
-$A$ & Normalised hand-graph adjacency matrix \\
-$b$ & Tip bending rate (rad/s) \\
-$B$ & Tip coordinate frame (kinematics) or binary adjacency matrix with self-loops (hand graph) \\
+$a_j$ & Chord length to waypoint $j$ (mm) \\
+$A,\,B,\,D$ & Normalised adjacency, binary adjacency and degree matrices of the hand graph \\
+$B;\ x_B,\,z_B$ & Tip frame and its bending and longitudinal axes \\
 $C$ & Number of glove input channels \\
 $c_{\rm back},\,c_{\rm dir}$ & Reversal and heading penalties \\
-$c_{\rm state},\,c_{\rm vel}$ & Stage state penalty and insertion-speed change penalty \\
-$c_t$ & Total stage cost at horizon step $t$ \\
-$\mathbf d_j$ & Displacement between retained tip positions (mm) \\
-$D,\,D_{jj}$ & Diagonal degree matrix and degree of joint $j$ \\
-$e_z$ & Unit vector along the tip's longitudinal axis in its own frame \\
-$F_1$ & Mean squared tip-position deviation (mm$^2$) \\
-$F_2$ & Mean tip-heading deviation (degrees) \\
-$F_3$ & Cumulative turn beyond a right angle for eligible displacement pairs (rad) \\
-$F_4$ & Number of qualifying backward movements in a window \\
-$F_{\Delta t}$ & Discrete pose update over one integration step \\
-$\mathbf h$ & Unit vector from the first to the last measured window position \\
-$i,\,I_i$ & Sample index and its waypoint interval; $i$ also indexes refinement rounds or graph nodes \\
-$j$ & Waypoint, displacement or graph-node index; summation index in the rollout weights \\
+$c_{\rm state},\,c_{\rm vel}$ & Position and control-effort penalty, and insertion-speed change penalty \\
+$c_t,\,\Phi$ & Total stage and terminal costs \\
+$\mathbf d_j,\,\varphi_j$ & Displacement between retained positions (mm) and turn angle between displacements (rad) \\
+$F_1,\,F_2$ & Mean squared position error (mm$^2$) and mean heading deviation (degrees) \\
+$F_3,\,F_4$ & Excess turning angle (rad) and reversal count \\
+$F_{\Delta t},\,\Delta t$ & Discrete pose update and integration step (s) \\
+$\mathbf h$ & Unit vector from window start to end \\
+$I_i$ & Waypoint interval containing sample $i$ \\
 \hline
 \end{tabularx}
 \end{minipage}\hfill
@@ -62,50 +45,29 @@ $j$ & Waypoint, displacement or graph-node index; summation index in the rollout
 \vspace{0pt}
 \begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
 \hline
-\textbf{Symbol} & \textbf{Variables and indices (continued)} \\
+\textbf{Symbol} & \textbf{Variables and notation (continued)} \\
 \hline
-$J_k$ & Task cost of rollout $k$ \\
-$k,\,K$ & Rollout index and number of sampled rollouts \\
-$N$ & Number of paired poses (features), joints per hand (network) or evaluable midpoints (Table~\ref{tab:glove_pred_metrics}) \\
-$N_T$ & Number of measured samples per trajectory window \\
-$\mathbf p,\,\mathbf p_i,\,\hat{\mathbf p}_i$ & Tip position, measured sample position and aligned reference position (mm) \\
-$\mathbf p_j$ & Destination waypoint position in the MPPI cost (mm) \\
-$P_{\rm skill}$ & Estimated probability of expert behaviour given the four features \\
-$q,\,q_i,\,\hat q_i$ & Unit tip quaternion, measured orientation and aligned reference orientation \\
-$q_w,\,q_x,\,q_y,\,q_z$ & Quaternion components, scalar first \\
-$r,\,R(q)$ & Axial roll rate (rad/s) and body-to-world rotation matrix \\
-$s(a)$ & Interpolating waypoint spline in world coordinates (mm) \\
-$S_k$ & Rollout cost with the importance-sampling correction \\
-$\mathrm{Scale}$ & Map from classifier probability to the segment skill score \\
-$t,\,T$ & Step index and number of steps in the planning horizon; $T$ also denotes input frames in the network \\
+$J_k,\,S_k$ & Task cost of rollout $k$ before and after the importance-sampling correction \\
+$K$ & Number of sampled rollouts \\
+$N$ & Paired poses per window (features), joints per hand (network), or evaluable midpoints (Table~\ref{tab:glove_pred_metrics}) \\
+$N_T$ & Samples per trajectory window \\
+$\mathbf p_i,\,\hat{\mathbf p}_i,\,\Delta\mathbf p_i$ & Measured and reference tip positions and their difference (mm) \\
+$\mathbf p_j$ & Destination waypoint in the MPPI cost (mm) \\
+$P_{\rm skill}$ & Estimated probability of expert behaviour \\
+$q_i,\,\hat q_i$ & Measured and reference tip orientations (unit quaternions, scalar first) \\
+$R(q),\,e_z$ & Body-to-world rotation and tip-frame longitudinal unit vector \\
+$s(a),\,\hat{\mathbf t}_j$ & Waypoint spline (mm) and its unit tangent at waypoint $j$ \\
+$T$ & Steps per rollout (MPPI) or frames per window (network) \\
 $T_s,\,T_w$ & Window stride and duration (s) \\
-$\hat{\mathbf t}_j$ & Unit spline tangent at waypoint $j$ \\
-$\mathbf u,\,\bar{\mathbf u}_t,\,\bar U$ & Control vector $(v,b,r)^\top$, nominal control at step $t$ and nominal control sequence \\
-$v,\,v_{k,t},\,v_{\rm prev}$ & Insertion speed, speed at step $t$ of rollout $k$, and preceding bounded speed (mm/s) \\
-$w_k$ & Normalised weight of rollout $k$ \\
-$\mathbf x,\,\mathbf x_T^k$ & Tip pose $(\mathbf p,q)$ and terminal pose of rollout $k$ \\
-$x_B,\,z_B$ & Bending and longitudinal axes of the tip frame \\
-$\mathbf X$ & Glove input tensor (channels, frames, joints, hands) \\
-$y_0,\,y_i,\,\hat y$ & Initial experience label, target after refinement round $i$, and glove-predicted score \\
-\hline
-\end{tabularx}
-
-\vspace{0.8em}
-\begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
-\hline
-\textbf{Symbol} & \textbf{Greek symbols and operators} \\
-\hline
-$\alpha$ & MPPI parameter listed in Table~\ref{tab:mppi_para} \\
-$\beta$ & Weight on the previous label in the refinement update \\
-$\Delta\mathbf p_i$ & Measured minus reference tip position at sample $i$ (mm) \\
-$\Delta t$ & Pose integration time step (s) \\
-$\boldsymbol\epsilon_t^k$ & Control perturbation at step $t$ of rollout $k$ (mm/s, rad/s, rad/s) \\
-$\theta_i$ & Angle between measured and reference tip axes at sample $i$ (degrees) \\
-$\lambda$ & MPPI temperature in the rollout weighting rule \\
-$\rho$ & Minimum corrected cost across sampled rollouts \\
-$\Sigma$ & Covariance matrix of the control perturbations \\
-$\varphi_j$ & Angle between successive measured displacements (rad) \\
-$\Phi,\,\Phi_{\rm state}$ & Total terminal cost and its position component \\
+$\mathbf u=(v,b,r)^\top$ & Insertion speed (mm/s), bend and roll rates (rad/s) \\
+$\bar U,\,v_{\rm prev}$ & Nominal control sequence and preceding insertion speed (mm/s) \\
+$w_k,\,\lambda,\,\rho$ & Rollout weight, MPPI temperature and minimum corrected rollout cost \\
+$\mathbf x,\,\mathbf X$ & Tip pose $(\mathbf p,q)$ and glove input tensor \\
+$y_0,\,y_i,\,\hat y$ & Initial label, refined target and glove-predicted score \\
+$\alpha,\,\beta$ & MPPI parameter (Table~\ref{tab:mppi_para}) and weight on the previous refinement target \\
+$\boldsymbol\epsilon_t^k,\,\Sigma$ & Control perturbation in $(v,b,r)$ and its covariance \\
+$\theta_i$ & Angle between measured and reference tip axes (degrees) \\
+$\Phi_{\rm state}$ & Position component of the terminal cost \\
 $\otimes$ & Hamilton quaternion product \\
 \hline
 \end{tabularx}

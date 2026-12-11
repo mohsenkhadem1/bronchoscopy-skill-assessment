@@ -1,4 +1,4 @@
-\documentclass[journal,twoside,web]{ieeecolor}
+\documentclass[journal,twoside,web]{ieeecolor} % Prism warning is benign: class file is provided in project.
 \usepackage{generic}
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -13,7 +13,6 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \markboth{IEEE Journal of Biomedical and Health Informatics}
 {Deng \MakeLowercase{\textit{et al.}}: Bronchoscopy Skill Assessment Using Operator Hand Gestures}
-
 \begin{document}
 \title{Bronchoscopy Skill Assessment Using Operator Hand Gestures}
 \author{Zhaoxing Deng, Francis Xiatian Zhang, Katie Hamilton, Lewis Bain, Ahsan A. Akram,\\ Adam Marshall, Kevin Dhaliwal, and Mohsen Khadem
@@ -24,12 +23,12 @@
 
 \maketitle
 
-
+\newcommand{\FXZ}[1]{\textcolor{blue}{#1}}
 
 \begin{abstract}
 \emergencystretch=1em
 
-We investigated whether hand movements can estimate local navigation skill during bronchoscopy. In 95 phantom trials from 11 operators, we compared electromagnetic tip tracking (EMT) with a model predictive path integral (MPPI) reference. Four motion features and the operator's experience group provided weak supervision for a score in each three-second window. A spatiotemporal graph convolutional network (ST-GCN) learned to predict these scores from sensorised gloves. In fresh glove-model fits, mean absolute error against the phantom targets was 0.195 on held-out windows and 0.278 on three held-out operators. In six clinical procedures performed by three clinicians, we compared glove predictions with expert video annotations. Among 1,152 evaluable overlapping windows, the model identified 748 of 987 windows labelled good and 30 of 165 labelled erroneous at the reported score threshold of 0.4. The phantom results support a technique for generating local training targets. Detection of expert-marked errors in clinical use remains limited.
+We investigated whether hand movements can estimate {local navigation skill} during bronchoscopy. In 95 phantom trials {from 11 operators}, we compared {electromagnetic tip tracking (EMT)} with a model predictive path integral (MPPI) reference. {Four motion features and the operator's experience group provided weak supervision for a score in each three-second window.} A spatiotemporal graph convolutional network (ST-GCN) learned to predict these scores from sensorised gloves. {In fresh glove-model fits, mean absolute error against the phantom targets was 0.195 on held-out windows and 0.278 on three held-out operators.} In six clinical procedures performed by three clinicians, we compared glove predictions with expert video annotations. {Among 1,152 evaluable overlapping windows, the model identified 748 of 987 windows labelled good and 30 of 165 labelled erroneous at the reported score threshold of 0.4.} {The phantom results support a technique for generating local training targets. Detection of expert-marked errors in clinical use remains limited.}
 
 \end{abstract}
 
@@ -40,7 +39,7 @@ Bronchoscopy, skill assessment, MPPI, semi-supervised learning, graph neural net
 \section{Introduction}
 \label{sec:introduction}
 
-\IEEEPARstart{B}{ronchoscopy} is widely used for the diagnosis and treatment of pulmonary disease. The procedure is performed using a flexible endoscope equipped with a camera, light source, and working channel for biopsy or therapeutic tools \cite{Shah:2018}. Despite its routine use, bronchoscopy carries risks including bronchospasm, bleeding, pneumothorax, and hypoxemia. Complication rates are closely linked to operator experience, with less experienced clinicians demonstrating higher rates of adverse events \cite{Leiten:2016,Stahl:2015, STATHER:2013}. For this reason, bronchoscopy training is extensive and largely experience-driven. For example, the Accreditation Council for Graduate Medical Education (ACGME) recommends that trainees complete at least 100 supervised procedures before being considered competent \cite{Ernst:2015}. However, procedure count alone provides only a coarse proxy for technical proficiency,  while diagnostic accuracy, particularly for tasks such as tissue sampling, also depends strongly on operator skill \cite{Wahidi2010}. Together, these factors highlight the need for reliable and objective methods to assess performance and support skill development.
+\IEEEPARstart{B}{ronchoscopy} is widely used for the diagnosis and treatment of pulmonary disease. The procedure is performed using a flexible endoscope equipped with a camera, light source, and working channel for biopsy or therapeutic tools \cite{Shah:2018}. Despite its routine use, bronchoscopy carries risks including bronchospasm, bleeding, pneumothorax, and hypoxemia. {Clinical studies have reported higher adverse-event rates among less experienced operators}~\cite{Leiten:2016,Stahl:2015, STATHER:2013}. For this reason, bronchoscopy training is extensive and largely experience-driven. For example, the Accreditation Council for Graduate Medical Education (ACGME) recommends that trainees complete at least 100 supervised procedures before being considered competent \cite{Ernst:2015}. However, procedure count alone provides only a coarse proxy for technical proficiency,  while diagnostic accuracy, particularly for tasks such as tissue sampling, also depends strongly on operator skill \cite{Wahidi2010}. Together, these factors highlight the need for reliable and objective methods to assess performance and support skill development.
 
 \begin{figure}[t!]
 	\centering
@@ -70,7 +69,7 @@ However, these works are centered on robotic laparoscopy, where instruments are 
 
 An alternative, more scalable path to clinical deployment is direct analysis of operator gestures, which represent the underlying source of instrument motion. Recent studies have explored vision-based modeling of human motion and gestures. For example, pose-based motion features extracted from surgical videos have been shown to correlate with nontechnical skill ratings in real operating room settings~\cite{harari2024deep}. Similarly, spatiotemporal transformer models have been proposed to recognize surgical gestures directly from the operator's hand-motion video streams~\cite{Ma2024TransSG}. While these approaches demonstrate the potential of human-centric motion analysis, they remain largely vision-only and task-specific, and do not explicitly model the fine-grained hand gestures involved in tool manipulation during flexible endoscopy. Moreover, considering the intrinsic hysteresis of bronchoscopic instruments~\cite{reilink2013image}, purely vision-based operator gesture analysis may be insufficient for reliable skill assessment in flexible endoscopy.
 
-Endoscopist motion has also been studied directly. Svendsen et al.\ quantified posture and hand movements during colonoscopy~\cite{svendsen2014motion}. Colella et al.\ related accumulated shaft deviation to experience in simulated flexible bronchoscopy~\cite{colella2015motion}. Otero-González et al.\ reviewed sensing of hand and finger kinematics in gastrointestinal endoscopy~\cite{otero2022kinematics}. In flexible bronchoscopy, Cold et al.\ compared automated measures of airway inspection with expert ratings in simulation~\cite{cold2024competencies}. Our previous study used tracked tip motion to classify operators in a phantom~\cite{Deng2025}. Here we use instrument-derived targets to supervise a wearable predictor at a finer time scale.
+Endoscopist motion has also been studied directly. {Svendsen et al.\ quantified posture and hand movements during colonoscopy~\cite{svendsen2014motion}. Colella et al.\ related accumulated shaft deviation to experience in simulated flexible bronchoscopy~\cite{colella2015motion}. Otero-González et al.\ reviewed sensing of hand and finger kinematics in gastrointestinal endoscopy~\cite{otero2022kinematics}.} In flexible bronchoscopy, Cold et al.\ compared automated measures of airway inspection with expert ratings in simulation~\cite{cold2024competencies}. Our previous study used tracked tip motion to classify operators in a phantom~\cite{Deng2025}. Here we use instrument-derived targets to supervise a wearable predictor at a finer time scale.
 
 \subsection{Objective and Contribution}
 \label{sec:objective_contribution}
@@ -81,55 +80,55 @@ Endoscopist motion has also been studied directly. Svendsen et al.\ quantified p
     \label{fig:pipeline}
 \end{figure}
 
-We ask three questions. First, how does the measured tip motion deviate from a feasible reference along the route taken in a phantom? Second, can synchronized hand motion serve as the input for predicting a trajectory-derived score? Third, how closely do the glove predictions agree with expert review of patient procedures? Figure~\ref{fig:pipeline} shows how the data enter each stage. MPPI supplies a reference through waypoints from the observed trial. Four local features and the trial's experience label yield estimated segment scores, which supervise the hand-motion network. The phantom targets are model-derived. The independent clinical comparison uses a clinician's video annotations.
+{We ask three questions. First, how does the measured tip motion deviate from a feasible reference along the route taken in a phantom? Second, can synchronized hand motion serve as the input for predicting a trajectory-derived score? Third, how closely do the glove predictions agree with expert review of patient procedures?} Figure~\ref{fig:pipeline} shows how the data enter each stage. MPPI supplies a reference through waypoints from the observed trial. Four local features and {the trial's experience label} yield estimated segment scores, which supervise the hand-motion network. {Procedure counts and whole-trial experience labels cannot identify the moment an operator had difficulty.} Hand gestures offer a repeatable measure of how the operator manipulated the scope during each short interval. {The route matters when interpreting those gestures because a sharp turn may be appropriate at a branch.} Without expert ratings for each phantom window, we used a feasible reference through the trial's own waypoints to assess position and heading in the context of that route. The gloves record the same hand movements in patients, where tip tracking was unavailable. {Comparing glove predictions with expert video annotations therefore tests whether a score learned in the phantom captures clinically recognisable navigation errors.}
 
 \section{Methodology}
 In this section, we first describe the nonholonomic kinematic model used to represent expert bronchoscope steering (Section~\ref{sec:kinematic_model_optimal_bronchoscopy}). We then present the MPPI controller that employs the model to generate expert-like reference trajectories from EM-tracked waypoints (Section~\ref{sec:simulating_expert_mppi}). Then, we explain how segment-level skill labels are computed by comparing operator trajectories to these references (Sections~\ref{sec:waypoint_guided_mppi_trajectory_generation} --\ref{sec:iter_skill_score_estimation}). These labels are then used to train the glove-based skill-prediction model (Section~\ref{sec:glove_skill_prediction}).
 
-\subsection{Kinematic model of the reference trajectory}
+\subsection{{Kinematic model of the reference trajectory}}
 \label{sec:kinematic_model_optimal_bronchoscopy}
 
 \begin{figure}[t]
     \centering
     \includegraphics[width=\columnwidth]{figures/frames_updated.png}
-    \caption{Illustration of scope motion at an airway bifurcation. The longitudinal axis labelled \(x\) or \(x'\) in the drawing corresponds to the insertion axis \(z_B\) in the simulation convention of \eqref{eq:kinematic_model}. The simulation represents orientation with a unit quaternion.}
+    \caption{Illustration of scope motion at an airway bifurcation. {The longitudinal axis labelled \(x\) or \(x'\) in the drawing corresponds to the insertion axis \(z_B\) in the simulation convention of \eqref{eq:kinematic_model}. The simulation represents orientation with a unit quaternion.}}
     \label{fig:schematic}
 \end{figure}
 
-For each phantom trial, we initialise a reference at the first measured tip pose and generate a path through waypoints from that trial. The reference models coordinated insertion, bending and axial rotation (Fig.~\ref{fig:schematic}). In the simulation convention~\cite{DengThesis2026}, the tip frame \(B\) has longitudinal axis \(z_B\) and bending axis \(x_B\). Its pose in the electromagnetic tracker's world frame is \(\mathbf{x}=(\mathbf{p},q)\), with position \(\mathbf{p}\in\mathbb{R}^3\) in millimetres and a scalar-first unit quaternion \(q=(q_w,q_x,q_y,q_z)\). Let \(R(q)\) map body-frame vectors into the world frame and let \(\otimes\) denote the Hamilton quaternion product. The controls \(\mathbf{u}=(v,b,r)^\top\) are insertion speed (mm/s), bending rate (rad/s) and axial roll rate (rad/s). The dynamics are
+For each phantom trial, we initialise a reference at the first measured tip pose and generate a path through waypoints from that trial. The reference models coordinated insertion, bending and axial rotation (Fig.~\ref{fig:schematic}). {In the simulation convention~\cite{DengThesis2026}, the tip frame \(B\) has longitudinal axis \(z_B\) and bending axis \(x_B\).} Its pose in the electromagnetic tracker's world frame is \(\mathbf{x}=(\mathbf{p},q)\), with position \(\mathbf{p}\in\mathbb{R}^3\) in millimetres and a scalar-first unit quaternion \(q=(q_w,q_x,q_y,q_z)\). Let \(R(q)\) map body-frame vectors into the world frame and let \(\otimes\) denote the Hamilton quaternion product. The controls \(\mathbf{u}=(v,b,r)^\top\) are insertion speed (mm/s), bending rate (rad/s) and axial roll rate (rad/s). The dynamics are
 \begin{equation}
-\label{eq:kinematic_model}
+\label{eq:kinematic_model}\color{black}
 \begin{aligned}
 \dot{\mathbf{p}} &= R(q)(0,0,v)^\top,\\
 \dot q &= \tfrac12 q\otimes (0,b,0,r).
 \end{aligned}
 \end{equation}
-Thus body-frame translation is axial and the body angular velocity is \((b,0,r)^\top\). World-frame yaw may change as the bending plane rotates. Both novice and expert measurements retain the tip pose recorded by the tracker. The axial constraint applies to the simulated reference.
+{Thus body-frame translation is axial and the body angular velocity is \((b,0,r)^\top\). World-frame yaw may change as the bending plane rotates.} {Both novice and expert measurements retain the tip pose recorded by the tracker. The axial constraint applies to the simulated reference.}
 
-We checked this formulation against all saved pose and control sequences. A fourth-order Runge--Kutta step of 0.06~s, using unit quaternions for \(R(q)\) and normalising the updated quaternion, reproduced all 16,171 transitions in 95 reference trajectories. The maximum one-step discrepancies were below \(10^{-12}\)~mm in position and \(10^{-14}\)~rad in orientation. This verifies the motion update given the saved controls.
+We checked this formulation against all saved pose and control sequences. A fourth-order Runge--Kutta step of 0.06~s, using unit quaternions for \(R(q)\) and normalising the updated quaternion, {reproduced all 16,171 transitions in 95 reference trajectories.} The maximum one-step discrepancies were below \(10^{-12}\)~mm in position and \(10^{-14}\)~rad in orientation. This verifies the motion update given the saved controls.
 
-To examine the axial assumption in the measured trajectories, we divided the sum of transverse displacement magnitudes by total distance travelled in each trial. The transverse displacement for each sample interval was the component perpendicular to the measured tip axis at its start. Across 42 expert trials, the median fraction was 0.549 (interquartile range 0.509--0.644). Across 53 novice trials it was 0.663 (0.616--0.756). Measured motion therefore contained appreciable lateral displacement in both groups. These descriptive fractions also depend on tracking noise and tip-frame calibration.
+To examine the axial assumption in the measured trajectories, we divided the sum of transverse displacement magnitudes by total distance travelled in each trial. The transverse displacement for each sample interval was the component perpendicular to the measured tip axis at its start. {Across 42 expert trials, the median fraction was 0.549 (interquartile range 0.509--0.644). Across 53 novice trials it was 0.663 (0.616--0.756).} Measured motion therefore contained appreciable lateral displacement in both groups. These descriptive fractions also depend on tracking noise and tip-frame calibration.
 
-\subsection{Model predictive path integral control}
+\subsection{{Model predictive path integral control}}
 \label{sec:simulating_expert_mppi}
 
-We used model predictive path integral (MPPI) control~\cite{WilliamsMPPI2017a} to choose a reference motion over a finite horizon. Write \(F_{\Delta t}\) for the discrete update of \eqref{eq:kinematic_model}. At each planning step, the method samples \(K\) sequences of \(T\) controls around a nominal sequence \(\bar U=(\bar{\mathbf{u}}_0,\ldots,\bar{\mathbf{u}}_{T-1})\). For sample \(k\), Gaussian perturbations \(\boldsymbol{\epsilon}_t^k\) with covariance \(\Sigma\) give candidate controls. The bounded controls advance the simulated tip via \(F_{\Delta t}\). Given a stage cost \(c_t\) and a terminal cost \(\Phi\), the task cost of a rollout is
+We used model predictive path integral (MPPI) control~\cite{WilliamsMPPI2017a} to choose a reference motion over a finite horizon. {Write \(F_{\Delta t}\) for the discrete update of \eqref{eq:kinematic_model}.} At each planning step, the method samples \(K\) sequences of \(T\) controls around a nominal sequence \(\bar U=(\bar{\mathbf{u}}_0,\ldots,\bar{\mathbf{u}}_{T-1})\). For sample \(k\), Gaussian perturbations \(\boldsymbol{\epsilon}_t^k\) with covariance \(\Sigma\) give candidate controls. {The bounded controls advance the simulated tip via \(F_{\Delta t}\).} Given a stage cost \(c_t\) and a terminal cost \(\Phi\), the task cost of a rollout is
 \begin{equation}
 \label{eq:mppi_task}
-J_k=\sum_{t=0}^{T-1} c_t+\Phi(\mathbf{x}_T^k).
+{J_k}=\sum_{t=0}^{T-1} c_t+\Phi(\mathbf{x}_T^k).
 \end{equation}
-In the MPPI update, \(S_k\) denotes the rollout cost including the importance-sampling correction~\cite{WilliamsMPPI2017a}. For temperature \(\lambda>0\) and \(\rho=\min_j S_j\), the normalised weight of sample \(k\) is
+{In the MPPI update, \(S_k\) denotes the rollout cost including the importance-sampling correction~\cite{WilliamsMPPI2017a}.} For temperature \(\lambda>0\) and \(\rho=\min_j S_j\), the normalised weight of sample \(k\) is
 \begin{equation}
 \label{eq:mppi_weights}
-w_k=\frac{\exp[-(S_k-\rho)/\lambda]}
+{w_k}=\frac{\exp[-(S_k-\rho)/\lambda]}
 {\sum_{j=1}^{K}\exp[-(S_j-\rho)/\lambda]}.
 \end{equation}
-The sequence update uses the weighted perturbations \(\sum_k w_k\boldsymbol{\epsilon}^k_t\) at each horizon step. The archived actions support a ten-step moving average with boundary renormalisation. In the reconstructed update, the sequence shifts one row, repeats its final row and applies the bounded first control of the shifted sequence.
+The sequence update uses the weighted perturbations \(\sum_k w_k\boldsymbol{\epsilon}^k_t\) at each horizon step. {The archived actions support a ten-step moving average with boundary renormalisation.} {In the reconstructed update, the sequence shifts one row, repeats its final row and applies the bounded first control of the shifted sequence.}
 
 \subsection{Waypoint-guided MPPI trajectory generation}
 \label{sec:waypoint_guided_mppi_trajectory_generation}
 
-In our reconstruction, we start at the first measured position and advance until both cumulative travel reaches 20~mm and straight-line displacement reaches 18~mm. We retain the preceding sample, advancing by at least one sample, and restart there. We append the penultimate measured sample if it lies more than 7~mm from the last waypoint. These thresholds recover the archived intervals. The study describes fitting a B-spline through the waypoints~\cite{Lynch1,DengThesis2026}. Its tangent supplies the heading for the corresponding waypoint interval. The route is therefore specific to each demonstration. The planner does not require a precomputed airway centreline.
+In our reconstruction, we start at the first measured position and advance until {both cumulative travel reaches 20~mm and straight-line displacement reaches 18~mm.} We retain the preceding sample, advancing by at least one sample, and restart there. We append the penultimate measured sample if it lies {more than 7~mm from the last waypoint.} These thresholds recover the archived intervals. The study describes fitting a B-spline through the waypoints~\cite{Lynch1,DengThesis2026}. Its tangent supplies the heading for the corresponding waypoint interval. The route is therefore specific to each demonstration. The planner does not require a precomputed airway centreline.
 
 The study configuration defines four stage penalties and two terminal penalties~\cite{DengThesis2026}:
 \begin{equation}
@@ -139,17 +138,17 @@ c_t &= c_{\rm state}+c_{\rm back}+c_{\rm dir}+c_{\rm vel},\\
 \Phi &= \Phi_{\rm state}+c_{\rm dir}.
 \end{aligned}
 \end{equation}
-For a bounded sampled input $\mathbf u=(v,b,r)$, the reconstructed base cost is $10\|\mathbf p-\mathbf p_j\|_2^2+25b^2+8r^2$, where $\mathbf p_j$ is the destination waypoint. Let $s(a)$ be the interpolating cubic spline through the waypoints, parametrised by cumulative chord length, and let $\hat{\mathbf t}_j=s'(a_j)/\|s'(a_j)\|$. With $k$ the sampled sequence and $t$ its horizon step, the recovered heading and variation terms are
+For a bounded sampled input $\mathbf u=(v,b,r)$, the reconstructed base cost is {$c_{\rm state}=10\|\mathbf p-\mathbf p_j\|_2^2+25b^2+8r^2$}, where $\mathbf p_j$ is the destination waypoint. Let $s(a)$ be the interpolating cubic spline through the waypoints, parametrised by cumulative chord length, and let $\hat{\mathbf t}_j=s'(a_j)/\|s'(a_j)\|$. With $k$ the sampled sequence and $t$ its horizon step, the recovered heading and variation terms are
 \begin{equation}
 \begin{aligned}
  c_{\rm dir} &= 80\arccos\!\left[\mathrm{clip}\!\left((R(q)e_z)^\top\hat{\mathbf t}_j,-1,1\right)\right],\\
  c_{\rm vel} &= 2\,|v_{k,t}-v_{\rm prev}|.
 \end{aligned}
 \end{equation}
-The angle is in radians. Within a sampled sequence, $v_{\rm prev}=v_{k,t-1}$. At the boundary between consecutive sampled sequences, the reconstruction uses the preceding sequence's last bounded insertion speed. This makes the optimiser sensitive to sample order and measures a computational discontinuity at the boundary. The terminal objective includes position and heading. The study describes a separate reversal penalty weighted by $10^5$ on forward-designated intervals (initial heading within $120^\circ$ of the waypoint direction)~\cite[Sec.~6.3.3]{DengThesis2026}. Its precise activation rule remains unresolved.
+The angle is in radians. {Within a sampled sequence, $v_{\rm prev}=v_{k,t-1}$. At the boundary between consecutive sampled sequences, the reconstruction uses the preceding sequence's last bounded insertion speed.} This makes the optimiser sensitive to sample order and measures a computational discontinuity at the boundary. The terminal objective includes position and heading. The study describes a separate reversal penalty weighted by $10^5$ on forward-designated intervals (initial heading within $120^\circ$ of the waypoint direction)~\cite[Sec.~6.3.3]{DengThesis2026}. Its precise activation rule remains unresolved.
 
 \begin{algorithm}[H]
-\caption{Waypoint-guided generation of a reference path}\label{alg:mppi_controller}
+\caption{{Waypoint-guided generation of a reference path}}\label{alg:mppi_controller}
 \begin{algorithmic}
 \STATE Initialise the reference with the trial's first measured pose.
 \FOR{each successive waypoint}
@@ -158,13 +157,13 @@ The angle is in radians. Within a sampled sequence, $v_{\rm prev}=v_{k,t-1}$. At
     \STATE Roll out each bounded sequence with \eqref{eq:kinematic_model}.
     \STATE Score the rollouts using \eqref{eq:mppi_task} and \eqref{eq:mppi_terms}.
     \STATE Compute weights using \eqref{eq:mppi_weights}.
-    \STATE Update \(\bar U\) using the temporally smoothed, weighted perturbations.
-    \STATE Shift the horizon, repeat its last row, and advance with the first bounded control of the shifted sequence.
+    \STATE Update \(\bar U\) using the {temporally smoothed, weighted perturbations}.
+    \STATE {Shift the horizon, repeat its last row, and advance with the first bounded control of the shifted sequence.}
   \ENDWHILE
 \ENDFOR
 \end{algorithmic}
 \end{algorithm}
-The reconstruction matches the interval count in every trial (765 intervals across 95 trials). Assigning the measured samples to these intervals reproduces 24,507 distinct archived position projections within $6\times10^{-14}$~mm. In 764 intervals the first step within 3~mm of the reconstructed target was the final step. The remaining interval ended 3.195~mm from its target after 80 steps. In a complete 15-step interval with the reversal penalty inactive, the reconstructed optimiser regenerated all three controls from the starting pose and measured waypoints, with maximum component errors below $5\times10^{-12}$ in their respective control units. The saved controls permit direct replay of the reference poses using \eqref{eq:kinematic_model}.
+The reconstruction matches the interval count in every trial (765 intervals across 95 trials). Assigning the measured samples to these intervals reproduces 24,507 distinct archived position projections within $6\times10^{-14}$~mm. In 764 intervals the first step within 3~mm of the reconstructed target was the final step. The remaining interval ended 3.195~mm from its target after 80 steps. {In a complete 15-step interval with the reversal penalty inactive, the reconstructed optimiser regenerated all three controls from the starting pose and measured waypoints, with maximum component errors below $5\times10^{-12}$ in their respective control units.} The saved controls permit direct replay of the reference poses using \eqref{eq:kinematic_model}.
 
 \subsection{Iterative skill-score estimation}
 \label{sec:iter_skill_score_estimation}
@@ -200,23 +199,23 @@ The first feature measures the mean squared positional error between the operato
 \begin{equation}
     F_1 = \frac{1}{N}\sum_{i=1}^{N}\left\Vert \Delta \mathbf{p}_i \right\Vert^2,
 \end{equation}
-where $\Delta \mathbf{p}_i = \mathbf{p}_{i}-\hat{\mathbf{p}}_i$ denotes the positional deviation at sample $i$, with $\mathbf{p}_{i}$ representing the operator trajectory points and $\hat{\mathbf{p}}_i$ the corresponding MPPI-generated points (see Fig.~\ref{fig:planning}). Lower values of $F_1$ indicate closer adherence to the reference path.
+where $\Delta \mathbf{p}_i = \mathbf{p}_{i}-\hat{\mathbf{p}}_i$ denotes the positional deviation at sample $i$, with $\mathbf{p}_{i}$ representing the operator trajectory points and $\hat{\mathbf{p}}_i$ the corresponding MPPI-generated points (see {Fig.~\ref{fig:planning}}). Lower values of $F_1$ indicate {closer adherence to the reference path.}
 
-\textbf{Feature 2. Heading deviation (degrees).}
-For each of the 49 aligned quaternion pairs, let $\theta_i$ be the angle in degrees between their longitudinal unit vectors $R(q_i)e_z$ and $R(\hat q_i)e_z$. The archive values are reproduced by the trapezoidal mean over the 48 intervals,
+\textbf{Feature 2. Heading deviation {(degrees).}}
+For each of the 49 aligned quaternion pairs, let $\theta_i$ be the angle in degrees between their longitudinal unit vectors $R(q_i)e_z$ and $R(\hat q_i)e_z$. The archive values are reproduced by {the trapezoidal mean over the 48 intervals,}
 \begin{equation}
- F_2=\frac{1}{48}\sum_{i=1}^{48}\frac{\theta_i+\theta_{i+1}}{2}.
+\color{black} F_2=\frac{1}{48}\sum_{i=1}^{48}\frac{\theta_i+\theta_{i+1}}{2}.
 \end{equation}
 
-\textbf{Feature 3. Excess turning angle (radians).}
-Sample the 49 measured positions at indices $0,4,\ldots,48$. Let $\mathbf d_j$ be the displacement between successive retained positions. For each adjacent pair with both lengths at least 0.5~mm, let $\varphi_j$ be the angle between them in radians. Then
+\textbf{Feature 3. Excess turning angle {(radians).}}
+Sample the 49 measured positions {at indices $0,4,\ldots,48$.} Let $\mathbf d_j$ be the displacement between successive retained positions. For each adjacent pair with {both lengths at least 0.5~mm}, let $\varphi_j$ be the angle between them in radians. Then
 \begin{equation}
- F_3=\sum_{j\,\mathrm{eligible}}\max(0,\varphi_j-\pi/2).
+\color{black} F_3=\sum_{j\,\mathrm{eligible}}\max(0,\varphi_j-\pi/2).
 \end{equation}
 This reconstruction matches the stored feature for each original phantom window, as do the formulas for $F_1$ and $F_2$.
 
-\textbf{Feature 4. Backward movement (count).}
-Let $\mathbf h=(\mathbf p_{48}-\mathbf p_0)/\|\mathbf p_{48}-\mathbf p_0\|$ denote the direction from the first to the last measured tip position in a window. Project each consecutive measured displacement onto $\mathbf h$. Count each maximal run of projected steps below $-0.001$~mm whose cumulative retreat exceeds 1~mm. This reconstruction reproduces all 924 stored reversal counts. Several nearby per-step tolerances also give exact agreement. Both $F_3$ and $F_4$ can be computed from measured positions alone.
+\textbf{Feature 4. Backward movement {(count).}}
+{Let $\mathbf h=(\mathbf p_{48}-\mathbf p_0)/\|\mathbf p_{48}-\mathbf p_0\|$ denote the direction from the first to the last measured tip position in a window. Project each consecutive measured displacement onto $\mathbf h$. Count each maximal run of projected steps below $-0.001$~mm whose cumulative retreat exceeds 1~mm.} This reconstruction reproduces all 924 stored reversal counts. Several nearby per-step tolerances also give exact agreement. Both $F_3$ and $F_4$ can be computed from measured positions alone.
 
 \subsubsection{Iterative classifier}
 \label{sec:iter_class}
@@ -227,15 +226,15 @@ We define the skill score based on probability that a trajectory segment corresp
 \begin{equation}
     P_{\text{skill}} = P(\text{Expert} | \text{Features}).
 \end{equation}
-Segment-level labels are initialized from the full-trajectory annotation, i.e., $y_0\in\{0,1\}$ for all segments in a trajectory. At iteration $i$, a logistic classifier is trained to predict the expertise probability $P_{\text{skill}} = f(\text{Features})$.
+Segment-level labels are initialized from the full-trajectory annotation, i.e., $y_0\in\{0,1\}$ for all segments in a trajectory. {At each round $i$, we fit a logistic classifier to the four motion features to estimate the probability $P_{\text{skill}}$.}
 
 Labels are then updated via the following formula:
 \begin{equation}
-    y_{i}= \beta\, y_{i-1} + (1 - \beta)\, P_{\text{skill}},
+    y_{i}= {\beta}\, y_{i-1} + (1 - {\beta})\, P_{\text{skill}},
 \end{equation}
-where $\beta\in[0,1]$ weights the previous target. We used four refinement rounds with $\beta=0.5$, giving equal weight to the previous target and the classifier probability at each update~\cite[Sec.~6.4.2.2]{DengThesis2026}. As a sensitivity check, we compared four and eight rounds using the same operator weights fitted retrospectively to the archived scores. Across all 924 windows, the largest absolute difference between the two sets of scores was below $3.4\times10^{-16}$.
+{where $\beta\in[0,1]$ weights the previous target.} {We used four refinement rounds with $\beta=0.5$, giving equal weight to the previous target and the classifier probability at each update~\cite[Sec.~6.4.2.2]{DengThesis2026}. As a sensitivity check, we compared four and eight rounds using the same operator weights fitted retrospectively to the archived scores. Across all 924 windows, the largest absolute difference between the two sets of scores was below $3.4\times10^{-16}$.}
 
-We report the classifier probability $P_{\text{skill}}$ after the fourth round. To ensure reasonable skill scores between $[0, 1]$, we scale the probabilities in the dataset such that the best "top 5\%" map to a score of "0.95" and the worst "bottom 5\%" map to a score of "0.05", with all other probabilities linearly mapped to corresponding scores. Therefore,
+We report the classifier probability $P_{\text{skill}}$ {after the fourth round.} To ensure reasonable skill scores between $[0, 1]$, we scale the probabilities in the dataset such that the best "top 5\%" map to a score of "0.95" and the worst "bottom 5\%" map to a score of "0.05", with all other probabilities linearly mapped to corresponding scores. Therefore,
 \begin{equation}
     \text{scores} = \text{Scale}(P_{\text{skill}}).
 \end{equation}
@@ -248,7 +247,7 @@ We report the classifier probability $P_{\text{skill}}$ after the fourth round. 
     \includegraphics[width=0.9\columnwidth]{figures/network.png}
     \caption{
     ST-GCN architecture for glove-based skill prediction. The graph-construction block converts time-synchronized glove signals into a skeletal graph representation. The output tensor is $\mathbf{X} \in \mathbb{R}^{C \times T \times N \times 2}$, where
-    $C$ denotes the number of input channels, $T$ the number of time steps, and $N$ is the number of joints per hand. The last dimension corresponds to the left and right gloves.  Each ST-GCN layer performs spatial graph convolution followed by temporal convolution. At the end of the ST-GCN, a fully connected layer and a sigmoid activation produce a segment-level skill probability $\hat{y} \in [0,1]$. In our implementation, $C=3$, $T=49$ (3\,s window at 16\,Hz with the initial frame included), and $N=16$.
+    $C$ denotes the number of input channels, $T$ the number of time steps, and $N$ is {the number of joints per hand.} The last dimension corresponds to the left and right gloves.  Each ST-GCN layer performs spatial graph convolution followed by temporal convolution. At the end of the ST-GCN, a fully connected layer and a sigmoid activation {produce} a segment-level skill probability $\hat{y} \in [0,1]$. In our implementation, $C=3$, $T=49$ (3\,s window at 16\,Hz with the initial frame included), and $N=16$.
     }
     \label{fig:glove_and_stgcn}
 \end{figure}
@@ -256,20 +255,20 @@ We report the classifier probability $P_{\text{skill}}$ after the fourth round. 
 \subsubsection{Graph model for hand}
 The hands control bronchoscope manipulation, and their motion directly affects the quality of the resulting navigation trajectories. Hand movements consist primarily of joint articulations and wrist rotations, which can be recorded using wearable motion sensors. Because these joints and wrist are connected through the anatomical structure of the hand, their relationships can be naturally represented as a skeletal graph, as illustrated in Fig. \ref{fig:glove_and_stgcn}.
 
-Each hand has 16 nodes, including the wrist. The hand index is a separate input dimension. Both hands share the time axis.
+Each hand has 16 nodes, including the wrist. {The hand index is a separate input dimension.} Both hands share the time axis.
 
 \subsubsection{ST-GCN for skill prediction}
 \label{sec:stgcn_skill_prediction}
 
-The network follows the ST-GCN design~\cite{YanSTGCN2018}. Its saved adjacency tensor contains one $16\times16$ matrix. Let $B$ be its binary support, including self-loops, and let $D$ be diagonal with $D_{jj}=\sum_i B_{ij}$. The stored adjacency satisfies $A=BD^{-1}$. Each block stores a separate trainable $16\times16$ edge-importance matrix. Temporal convolutions combine features across frames.
+The network follows the ST-GCN design~\cite{YanSTGCN2018}. {Its saved adjacency tensor contains one $16\times16$ matrix.} {Let $B$ be its binary support, including self-loops, and let $D$ be diagonal with $D_{jj}=\sum_i B_{ij}$. The stored adjacency satisfies $A=BD^{-1}$.} {Each block stores a separate trainable $16\times16$ edge-importance matrix.} Temporal convolutions combine features across frames.
 
-The checkpoint contains four graph-convolution blocks with 64 output channels each, a temporal kernel of nine frames in each block, and a final one-output linear projection with 64 input channels. Training uses the soft trajectory scores. At clinical inference the model takes only glove data. The checkpoint records the learned parameters. In the reconstructed forward pass, both hands share the graph blocks. Averaging across time, joints and hands before the sigmoid readout gives the same score when the hands are exchanged.
+The checkpoint contains four graph-convolution blocks with 64 output channels each, a temporal kernel of nine frames in each block, and {a final one-output linear projection with 64 input channels.} Training uses the soft trajectory scores. {After glove calibration, a new operator can use the trained network with hand-motion data alone, without repeating phantom training.} The checkpoint records the learned parameters. {In the reconstructed forward pass, both hands share the graph blocks. Averaging across time, joints and hands before the sigmoid readout gives the same score when the hands are exchanged.}
 
 \section{Experiments}
-We evaluate the proposed framework on two datasets: a phantom-lung dataset and a real clinical dataset. The phantom dataset is used to construct the training targets and fit the glove model. The clinical dataset provides a small, separate comparison against video annotations.
+We evaluate the proposed framework on two datasets: a phantom-lung dataset and a real clinical dataset. {The phantom dataset is used to construct the training targets and fit the glove model. The clinical dataset provides a small, separate comparison against video annotations.}
 
 \subsection{Phantom-Lung Data Collection}
-The phantom-lung dataset was collected using a standard bronchoscope (aScope 4 Broncho, Ambu A/S, Denmark) on a bronchoscopy training model (KOKEN Co., Ltd., Japan), as shown in Fig.~\ref{fig:controls}. The bronchoscope was instrumented with a 6-DoF electromagnetic tracking (EMT) sensor (NDI 610060, Northern Digital Inc., Canada) at the distal tip to record 3D position and orientation, together with synchronized hand-motion data from Xsens gloves (Xsens Technologies B.V., The Netherlands). {We recalibrated the gloves every time an operator put them on. All 11 phantom operators (five experts and six novices) participated under the same ethics approval as the clinical study (West of Scotland REC~5, 21/WS/0093, IRAS 298512). We observed some interference with dexterity during use. We did not quantify it in a paired gloved and ungloved comparison.} A camera and two LED light sources are integrated at the distal end of the bronchoscope, and the proximal connector is attached to a monitor that records the endoscopic video stream at $1080$p resolution and $30$Hz. The operator controls the bronchoscope through insertion, bending, and axial rotation of the handle. The phantom model was fixed within the working volume of the EM field generator to enable stable EMT recording during navigation.
+The phantom-lung dataset was collected using a standard bronchoscope (aScope 4 Broncho, Ambu A/S, Denmark) on a bronchoscopy training model (KOKEN Co., Ltd., Japan), as shown in Fig.~\ref{fig:controls}. The bronchoscope was instrumented with a 6-DoF electromagnetic tracking (EMT) sensor (NDI 610060, Northern Digital Inc., Canada) at the distal tip to record 3D position and orientation, together with synchronized hand-motion data from Xsens gloves (Xsens Technologies B.V., The Netherlands). {Before seeking study approval, we consulted clinicians, who judged that wearing the gloves did not interfere with their dexterity when handling the bronchoscope. We calibrated the gloves once per operator. All 11 phantom operators (five experts and six novices) participated under the same ethics approval as the clinical study (West of Scotland REC~5, 21/WS/0093, IRAS 298512).} A camera and two LED light sources are integrated at the distal end of the bronchoscope, and the proximal connector is attached to a monitor that records the endoscopic video stream at $1080$p resolution and $30$Hz. The operator controls the bronchoscope through insertion, bending, and axial rotation of the handle. The phantom model was fixed within the working volume of the EM field generator to enable stable EMT recording during navigation.
 
 \begin{figure}[t!]
 	\centering
@@ -278,10 +277,10 @@ The phantom-lung dataset was collected using a standard bronchoscope (aScope 4 B
 	\label{fig:controls}
 \end{figure}
 
-{The protocol defined six standardized navigation tasks covering the main pulmonary subsegments and common airway branching patterns encountered in routine bronchoscopy} (Fig.~\ref{fig:controls}). The tasks were organized into two groups (Tasks~1--3 and Tasks~4--6), with Group~2 mirroring the target regions and branching patterns of Group~1 to provide a matched set of trajectories with similar anatomical difficulty.
+The protocol defined six standardized navigation tasks covering the main pulmonary subsegments and common airway branching patterns encountered in routine bronchoscopy (Fig.~\ref{fig:controls}). The tasks were organized into two groups (Tasks~1--3 and Tasks~4--6), with Group~2 mirroring the target regions and branching patterns of Group~1 to provide a matched set of trajectories with similar anatomical difficulty.
 
-Before data collection, all participants were given a $10$-minute familiarization period to practice scope insertion, tip articulation, and navigation in the phantom lung and to reduce the effect of initial adaptation on the recorded trajectories. Each operator then performed three of the six tasks, repeating each selected task three times under the same protocol. Trajectories were labeled at the full-trajectory level based on operator experience: expert operators were clinicians who routinely perform bronchoscopy in practice, whereas novice operators had limited bronchoscopy experience. \par
-We recorded all 99 planned trials. After identifying sensor damage, we excluded the four affected recordings (three expert trials and one novice trial). The analysis included 95 trajectories, with 42 from the five experts and 53 from the six novices. The archive provides processed data for all 95 retained trials and matched raw EMT and bilateral glove files for 52 of them.
+Before data collection, all participants were given a $10$-minute familiarization period to practice scope insertion, tip articulation, and navigation in the phantom lung and to reduce the effect of initial adaptation on the recorded trajectories. Each operator performed {three of the six tasks} and repeated {each assigned task three times}. Trajectories were labeled at the full-trajectory level based on operator experience: expert operators were clinicians who routinely perform bronchoscopy in practice, whereas novice operators had limited bronchoscopy experience.
+We recorded all 99 planned trials. {After identifying sensor damage, we excluded the four affected recordings (three expert trials and one novice trial).} The analysis included 95 trajectories, with 42 from the five experts and 53 from the six novices. The archive provides processed data for all 95 retained trials and {matched raw EMT and bilateral glove files for 52 of them.}
 
 \subsection{Implementation Details}
 The implementation details focus on the two main components of our framework: the MPPI-based reference trajectory generation and the ST-GCN skill prediction model.
@@ -298,7 +297,7 @@ Param & Value & Unit \\
 \hline
 K & 1000 & sample \\
 T & 30 & step \\
-$\Delta t$ & 0.06 & s \\
+{$\Delta t$} & 0.06 & {s} \\
 $\lambda$ & 5 & - \\
 $\alpha$ & 0.98 & - \\
 Max Abs. speed & 25.0 & mm/s \\
@@ -320,18 +319,18 @@ Pos. Tolerance & 3 & mm \\
 \subsubsection{ST-GCN Training Setup}
 \label{sec:glove_data_processing_stgcn}
 
-Three-second windows at a 1.5-second stride yielded 924 original segments (260 expert, 664 novice), each with a $3\times49\times16\times2$ glove tensor. Each augmented tensor exchanges the two hands of its original and carries the same target. The archive keeps the 924 originals first and the 924 swaps in the same order. The reported setup used a single 80/20 split (seed 42), mean squared error (MSE), AdamW, initial learning rate $4\times10^{-4}$, weight decay $10^{-4}$ and 200 epochs.
+Three-second windows at a 1.5-second stride yielded {924 original segments (260 expert, 664 novice)}, each with a $3\times49\times16\times2$ glove tensor. {Each augmented tensor exchanges the two hands of its original and carries the same target. The archive keeps the 924 originals first and the 924 swaps in the same order.} The reported setup used {a single 80/20 split (seed 42)}, mean squared error (MSE), AdamW, initial learning rate $4\times10^{-4}$, weight decay $10^{-4}$ and 200 epochs.
 
-We reconstructed the record split and first-epoch order from the checkpoint. A seed-42 PyTorch permutation of the 1,848 records in archive order, taking the first 1,478 for training, gave training MSE 0.00075 and test MSE 0.01202. These agree with the endpoints of the thesis loss curves (approximately 0.001 and 0.012)~\cite[Fig.~6.4]{DengThesis2026}. Of 370 test records, 296 had a hand-swapped counterpart in training. All 37 underlying windows with both versions in the test set overlapped another training window in time. Using the same PyTorch random generator for the split, network initialisation and shuffled training batches reproduced all 48 checkpoint batch-normalisation means and variances bit for bit on GPU after 47 batches. We provide the reconstructed record indices. Swapping equivalent hand copies within a batch can preserve these statistics. The relative timing of target fitting and partitioning remains unknown. Figure~\ref{fig:box_plot_all} summarises all 924 original trajectory-derived targets.
+We reconstructed the record split and first-epoch order from the checkpoint. {A seed-42 PyTorch permutation of the 1,848 records in archive order, taking the first 1,478 for training,} gave training MSE 0.00075 and test MSE 0.01202. These agree with the endpoints of the thesis loss curves (approximately 0.001 and 0.012)~\cite[Fig.~6.4]{DengThesis2026}. {Of 370 test records, 296 had a hand-swapped counterpart in training. All 37 underlying windows with both versions in the test set overlapped another training window in time.} Using the same PyTorch random generator for the split, network initialisation and shuffled training batches reproduced all 48 checkpoint batch-normalisation means and variances bit for bit on GPU after 47 batches. We provide the reconstructed record indices. Swapping equivalent hand copies within a batch can preserve these statistics. The relative timing of target fitting and partitioning remains unknown. Figure~\ref{fig:box_plot_all} summarises all 924 original trajectory-derived targets.
 
-With fresh initial weights, the recovered random-generator sequence and a candidate learning-rate reduction after epoch 100, the reconstructed trainer achieved train MSE 0.00081 and test MSE 0.01253. The precise historical learning-rate schedule remains unknown. For comparison across grouping schemes we used a fixed-rate trainer, which gave test MSE 0.0257 on the same record split. We then kept each hand-swapped tensor with its source. Using the same archived targets and seed 42, test mean absolute error (MAE) was 0.195 for a random window holdout (185 test windows) and 0.278 when three entire operators were held out (291 windows, 25 trials). Root mean squared error (RMSE) rose from 0.250 to 0.332. Predicting the training mean on the operator holdout gave MAE 0.286 and RMSE 0.316. The two holdouts evaluate different people and windows. These errors measure agreement with the archived targets, whose original calibration may include all operators.
+With fresh initial weights, the recovered random-generator sequence and a candidate learning-rate reduction after epoch 100, the reconstructed trainer achieved train MSE 0.00081 and test MSE 0.01253. The precise historical learning-rate schedule remains unknown. For comparison across grouping schemes we used a fixed-rate trainer, which gave test MSE 0.0257 on the same record split. We then kept each hand-swapped tensor with its source. Using the same archived targets and seed 42, {test mean absolute error (MAE) was 0.195 for a random window holdout (185 test windows) and 0.278 when three entire operators were held out (291 windows, 25 trials).} Root mean squared error (RMSE) rose from 0.250 to 0.332. Predicting the training mean on the operator holdout gave MAE 0.286 and RMSE 0.316. The two holdouts evaluate different people and windows. These errors measure agreement with the archived targets, whose original calibration may include all operators.
 
-We repeated both fits using targets defined within each training fold. We standardised the four features, fitted an L2-penalised logistic classifier to the training experience labels and mapped its training 5th and 95th probability percentiles to 0.05 and 0.95, clipping at these limits. We applied the same transformation to test features. MAE was 0.195 on held-out windows and 0.292 on unseen operators. On those operators, model RMSE was 0.346 and training-mean RMSE was 0.331.
+We repeated both fits using targets defined within each training fold. We standardised the four features, fitted an L2-penalised logistic classifier to the training experience labels and mapped its training 5th and 95th probability percentiles to 0.05 and 0.95, clipping at these limits. We applied the same transformation to test features. {MAE was 0.195 on held-out windows and 0.292 on unseen operators.} On those operators, model RMSE was 0.346 and training-mean RMSE was 0.331.
 
 \begin{figure}[t!]
 	\centering
 	\includegraphics[width=1\columnwidth]{figures/expert-vs-novice.png}
-\caption{Four example trajectories (expert and novice) in 3D compared against the MPPI-generated reference path. Actual trajectories are colour-coded by segment score (yellow denotes a higher score and purple a lower one). {The colours show local trajectory-derived targets, which depend on the reference and on the experience labels used in their construction.}}
+\caption{Four example trajectories (expert and novice) in 3D compared against the MPPI-generated reference path. {Actual trajectories are colour-coded by segment score (yellow denotes a higher score and purple a lower one).} {The colours show local trajectory-derived targets, which depend on the reference and on the experience labels used in their construction.}}
 \label{fig:expert_vs_novice}
 \end{figure}
 
@@ -347,20 +346,20 @@ We evaluate the proposed framework on the phantom-lung dataset to analyze segmen
 
 \subsubsection{Segment-level trajectory analysis}
 
-Figure~\ref{fig:expert_vs_novice} illustrates local variation in the geometry-derived scores. Direction changes, reversals and positional deviations enter the label calculation. Their association with the resulting scores is expected and provides no independent clinical validation.
+Figure~\ref{fig:expert_vs_novice} illustrates local variation in the geometry-derived scores. Direction changes, reversals and positional deviations enter the label calculation. {Their association with the resulting scores is expected and provides no independent clinical validation.}
 
 \subsubsection{Operator-level skill distribution}
 
-A clipped, linearly rescaled sigmoid of the four standardised features reproduced the archived scores. Fitting the mapping to the archived targets of ten operators and applying it to the eleventh in turn gave a maximum absolute discrepancy of $1.6\times10^{-7}$ across all 924 windows. We separately tested discrimination by experience. For each of the 30 expert--novice pairs, we fitted a logistic classifier with an L2 penalty to the binary experience labels of the other nine operators, with scaling fitted within the training group. The held-out expert's mean probability was higher for 24 of 30 pairs. The mean within-pair window AUC was 0.704 (range 0.387--0.958). The pairs share operators and the outcome measures experience.
+A clipped, linearly rescaled sigmoid of the four standardised features reproduced the archived scores. Fitting the mapping to the archived targets of ten operators and applying it to the eleventh in turn gave a maximum absolute discrepancy of $1.6\times10^{-7}$ across all 924 windows. We separately tested discrimination by experience. For each of the 30 expert--novice pairs, we fitted a logistic classifier with an L2 penalty to the binary experience labels of the other nine operators, with scaling fitted within the training group. {The held-out expert's mean probability was higher for 24 of 30 pairs.} The mean within-pair window AUC was 0.704 (range 0.387--0.958). The pairs share operators and the outcome measures experience.
 
-Among the five experts, individual median pseudo-labels ranged from 0.689 to 0.857. Among the six novices they ranged from 0.226 to 0.822 (Fig.~\ref{fig:box_plot_all}). Two novice medians exceeded the lowest expert median. Colella et al.\ also found that shaft deviation during simulated bronchoscopy varied with experience~\cite{colella2015motion}. Their outcome describes the whole procedure, whereas our scores describe three-second windows. These scores inherit information from experience labels, so their separation does not establish criterion validity against independent segment ratings.
+Among the five experts, individual median pseudo-labels ranged from 0.689 to 0.857. Among the six novices they ranged from 0.226 to 0.822 (Fig.~\ref{fig:box_plot_all}). {Two novice medians exceeded the lowest expert median. Colella et al.\ also found that shaft deviation during simulated bronchoscopy varied with experience~\cite{colella2015motion}.} Their outcome describes the whole procedure, whereas our scores describe three-second windows. These scores inherit information from experience labels, so their separation does not establish criterion validity against independent segment ratings.
 
-We also compared the positional feature $F_1$ with a simpler reference in an exploratory analysis. For each of the same 924 windows we smoothed each measured coordinate using a cubic Savitzky--Golay filter, with polynomial interpolation at the window edges. We calculated mean squared position error for each reference and took the median over each operator's windows. Using smaller error to rank the five experts above the six novices, the empirical area under the receiver operating characteristic curve (AUC) was 0.733 for MPPI and 0.500 for a 17-frame smoother (0.533 and 0.467 for 9 and 25 frames). These ranks use 11 operators and a single feature. They compare sensitivity to reference choice and do not test the clinical performance of a retrained glove model.
+We also compared the positional feature $F_1$ with a simpler reference in an exploratory analysis. For each of the same 924 windows we smoothed each measured coordinate using a cubic Savitzky--Golay filter, with polynomial interpolation at the window edges. We calculated mean squared position error for each reference and took the median over each operator's windows. Using smaller error to rank the five experts above the six novices, {the empirical area under the receiver operating characteristic curve (AUC) was 0.733 for MPPI and 0.500 for a 17-frame smoother (0.533 and 0.467 for 9 and 25 frames).} These ranks use 11 operators and a single feature. They compare sensitivity to reference choice and do not test the clinical performance of a retrained glove model.
 
 \begin{figure}[t!]
 	\centering
 	\includegraphics[width=\columnwidth]{figures/clinical_agreement.pdf}
-    \caption{Clinical glove scores and expert annotation in two distinct procedures. The upper panel shows C5-P2 and the lower panel C2-P2. The blue curve gives the glove score and the dashed line is the 0.4 threshold. The rows below each curve identify midpoint samples labelled as errors by the expert and by the thresholded prediction. Time is in seconds from the recording time origin.}
+    \caption{Clinical glove scores and expert annotation {in two distinct procedures.} {The upper panel shows C5-P2 and the lower panel C2-P2.} The blue curve gives the glove score and {the dashed line is the 0.4 threshold.} {The rows below each curve identify midpoint samples labelled as errors by the expert and by the thresholded prediction.} {Time is in seconds from the recording time origin.}}
     \label{fig:glove_pred}
 \end{figure}
 
@@ -368,32 +367,32 @@ We also compared the positional feature $F_1$ with a simpler reference in an exp
 \centering
 \caption{Clinical agreement by procedure. Good performance is the positive class. $N$ is the number of evaluable window midpoints. TP and FP are true and false positives, FN and TN are false and true negatives. The pooled row sums counts across procedures before computing metrics.}
 \label{tab:glove_pred_metrics}
-{\input{tables/clinical_agreement}}
+{\color{black}\input{tables/clinical_agreement}}
 \end{table*}
 
 \subsection{Clinical Dataset and Validation}
 \label{sec:clinical_validation}
 
-Three clinicians used an Olympus bronchoscope during six procedures at the Royal Infirmary of Edinburgh. The West of Scotland Research Ethics Committee 5 issued a favourable opinion (21/WS/0093, IRAS 298512)~\cite{hraBronch}. Patients and clinicians gave written informed consent for the endoscopic video and associated clinician glove-motion recordings applicable to each group. Signed forms are held in the Investigator's Site File. The protocol specified study identifiers, restricted access to password-protected research storage, and separate storage of identifiable paper records. Clinical data comprised the endoscopic video and Xsens glove motion. Archived windows had a median duration of 3~s in each case and were typically spaced about 1~s apart within reviewed segments. We matched bilateral glove recordings to each procedure and replayed the checkpoint. For C2-P3, the archived scores reproduced C2-P2's gloves. We therefore scored C2-P3's own recording at the same 124 reviewed positions. We aligned the glove and video by elapsed recording time following the study convention. A shared hardware trigger was not documented. No tip tracking was used.
+Three clinicians used an Olympus bronchoscope during six procedures {at the Royal Infirmary of Edinburgh}. {The West of Scotland Research Ethics Committee 5 issued a favourable opinion (21/WS/0093, IRAS 298512)~\cite{hraBronch}. Patients and clinicians gave written informed consent for the endoscopic video and associated clinician glove-motion recordings applicable to each group. Authorised staff manually anonymised the recordings. Signed forms are held in the Investigator's Site File. The protocol specified study identifiers, restricted access to password-protected research storage, and separate storage of identifiable paper records.} Clinical data comprised the endoscopic video and Xsens glove motion. Archived windows had a median duration of 3~s in each case and were typically spaced about 1~s apart within reviewed segments. {We matched bilateral glove recordings to each procedure and replayed the checkpoint.} For C2-P3, the archived scores reproduced C2-P2's gloves. We therefore scored C2-P3's own recording at the same 124 reviewed positions. We aligned the glove and video by elapsed recording time following the study convention. {A shared hardware trigger was not documented.} No tip tracking was used.
 
-An expert reviewed the videos and marked errors such as selecting an unintended branch or losing the view through wall contact. We applied the reported phantom-selected threshold of 0.4 to the saved scores (lower scores indicate error). We used half-open intervals including their start and excluding their end. A window was eligible if its midpoint lay within a reviewed navigation segment. We assigned expert error to midpoints in an annotated error interval and good performance to the remaining reviewed midpoints. This explicit alignment rule yielded 1,152 of 1,153 saved windows. Windows overlap and observations within a procedure are dependent.
+An expert reviewed the videos and marked errors such as selecting an unintended branch or losing the view through wall contact. We applied the reported phantom-selected threshold of 0.4 to the saved scores (lower scores indicate error). {We used half-open intervals including their start and excluding their end. A window was eligible if its midpoint lay within a reviewed navigation segment. We assigned expert error to midpoints in an annotated error interval and good performance to the remaining reviewed midpoints. This explicit alignment rule yielded 1,152 of 1,153 saved windows. Windows overlap and observations within a procedure are dependent.}
 
-Table~\ref{tab:glove_pred_metrics} gives the six procedure results. Of 987 expert-labelled good windows, the model identified 748 (recall 0.758). It detected 30 of 165 error windows (error recall 0.182, precision 0.112 and IoU 0.074). A constant good prediction would achieve good-class IoU 0.857 and zero error recall. Thus the pooled good-class IoU of 0.667 needs to be interpreted against a high prevalence of good windows. Using the window start or end instead of the midpoint gave error recall of 0.255 and 0.127, respectively. Figure~\ref{fig:glove_pred} shows two aligned examples.
+Table~\ref{tab:glove_pred_metrics} gives the six procedure results. {Of 987 expert-labelled good windows, the model identified 748 (recall 0.758). It detected 30 of 165 error windows (error recall 0.182, precision 0.112 and IoU 0.074).} {A constant good prediction would achieve good-class IoU 0.857 and zero error recall.} {Thus the pooled good-class IoU of 0.667 needs to be interpreted against a high prevalence of good windows.} {Recognising which surgical gesture occurred, as in the JIGSAWS benchmark~\cite{Ahmidi:2017}, is a different task from judging whether it was appropriate. For example, hand motion alone may give little indication that the scope entered an unintended branch.} Using the window start or end instead of the midpoint gave error recall of 0.255 and 0.127, respectively. Figure~\ref{fig:glove_pred} shows two aligned examples.
 
-We also tested whether expert annotations could improve the threshold on the saved scores. Holding out each clinician and all their procedures, we selected the threshold maximising balanced accuracy on the other clinicians. Pooled across the three held-out folds, error detection rose to 117/165 and false alerts rose from 239 to 803 among 987 good windows. Balanced accuracy was 0.448, compared with 0.470 at the original threshold. The pooled area under the ROC curve for the original continuous scores was 0.453 (lower scores predict error). This experiment evaluates the decision threshold with the glove model fixed.
+We also tested whether expert annotations could improve the threshold on the saved scores. Holding out each clinician and all their procedures, we selected the threshold maximising balanced accuracy on the other clinicians. Pooled across the three held-out folds, {error detection rose to 117/165 and false alerts rose from 239 to 803 among 987 good windows.} Balanced accuracy was 0.448, compared with 0.470 at the original threshold. The pooled area under the ROC curve for the original continuous scores was 0.453 (lower scores predict error). This experiment evaluates the decision threshold with the glove model fixed.
 
-In a separate exploratory comparison, we trained the same ST-GCN from random initial weights on the expert midpoint labels of two clinicians and evaluated the third, cycling through all three. We fixed the seed (42), Adam learning rate (0.001), batch size (32) and training duration (15 epochs) across folds. Binary cross-entropy weighted the two classes inversely to their training frequencies. At a cutoff of 0.5, the directly trained network detected 111 of 165 errors and raised 800 false alerts among 987 good windows (balanced accuracy 0.431, pooled AUROC 0.420). With only three held-out clinicians, these results do not establish a general advantage for either training approach.
+In a separate exploratory comparison, {we trained the same ST-GCN from random initial weights on the expert midpoint labels of two clinicians and evaluated the third, cycling through all three.} We fixed the seed (42), Adam learning rate (0.001), batch size (32) and training duration (15 epochs) across folds. Binary cross-entropy weighted the two classes inversely to their training frequencies. At a cutoff of 0.5, {the directly trained network detected 111 of 165 errors and raised 800 false alerts among 987 good windows (balanced accuracy 0.431, pooled AUROC 0.420).} With only three held-out clinicians, these results do not establish a general advantage for either training approach.
 
 \section{Conclusion}
 
-Tip tracking in a phantom supplied local training targets for a glove-only model. The saved reference paths satisfy the proposed motion model, and all four trajectory features can be independently recovered from the measured and aligned trajectories. The scores can flag intervals for offline review with a supervisor. The clinical comparison showed limited sensitivity to the errors marked by an expert. The present results do not establish reliable error detection or effectiveness as a coaching tool.
+Tip tracking in a phantom supplied local training targets for a glove-only model. {The saved reference paths satisfy the proposed motion model, and all four trajectory features can be independently recovered from the measured and aligned trajectories. The scores can flag intervals for offline review with a supervisor. The clinical comparison showed limited sensitivity to the errors marked by an expert. The present results do not establish reliable error detection or effectiveness as a coaching tool.}
 
-The cohort includes 11 phantom operators and three clinical operators. Device, operator and anatomy effects cannot be separated in this series. Validation of the training targets requires independent segment ratings. The fresh operator holdout shows the difficulty of predicting scores for a new individual. Larger cohorts across devices and sites would permit a more precise estimate of generalisation.
+The cohort includes 11 phantom operators and three clinical operators. {Device, operator and anatomy effects cannot be separated in this series. Validation of the training targets requires independent segment ratings. The fresh operator holdout shows the difficulty of predicting scores for a new individual.} Larger cohorts across devices and sites would permit a more precise estimate of generalisation.
 
-The study repository provides archived phantom features and signals, clinical prediction and annotation derivatives, and the trained checkpoint. It contains a subset of the raw phantom data. We provide reconstructed split assignments, a runnable trainer and an independent waypoint and trajectory replay. The historical training and study-specific MPPI source files are unavailable. Archived outputs support reanalysis of the reported results~\cite{studyArchive}.
+{Study code and data are available at \url{https://github.com/mohsenkhadem1/bronchoscopy-skill-assessment}. The release includes the six anonymised clinical videos, preprocessed bilateral glove windows, expert annotation intervals and trained checkpoint.} It also provides processed phantom data for all 95 trials, raw sensor data for 52 trials, reconstructed split assignments, training code and trajectory replay. The historical training and study-specific MPPI source files are unavailable. The archived release identifies the code and data used for these analyses~\cite{studyArchive}.
 
-\section*{Nomenclature}
-Table~\ref{tab:nomenclature} defines the abbreviations and variables used in the text, equations and figures. Units follow each measured quantity.
+\section*{{Nomenclature}}
+{Table~\ref{tab:nomenclature} lists the principal abbreviations and variables used in this study.}
 
 \begin{table*}[!t]
 \centering
@@ -408,5 +407,41 @@ This work was supported by the UKRI Medical Research Council under Grants MR/T02
 \section*{References}
 \bibliographystyle{IEEEtran}
 \bibliography{IEEEabrv,References}
+
+% \begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{a1.png}}]{First A. Author} (Fellow, IEEE) and all authors may include
+% biographies. Biographies are
+% often not included in conference-related papers.
+% This author is an IEEE Fellow. The first paragraph
+% may contain a place and/or date of birth (list
+% place, then date). Next, the author’s educational
+% background is listed. The degrees should be listed
+% with type of degree in what field, which institution,
+% city, state, and country, and year the degree was
+% earned. The author’s major field of study should
+% be lower-cased.
+
+% The second paragraph uses the pronoun of the person (he or she) and
+% not the author’s last name. It lists military and work experience, including
+% summer and fellowship jobs. Job titles are capitalized. The current job must
+% have a location; previous positions may be listed without one. Information
+% concerning previous publications may be included. Try not to list more than
+% three books or published articles. The format for listing publishers of a book
+% within the biography is: title of book (publisher name, year) similar to a
+% reference. Current and previous research interests end the paragraph.
+
+% The third paragraph begins with the author’s title and last name (e.g.,
+% Dr. Smith, Prof. Jones, Mr. Kajor, Ms. Hunter). List any memberships in
+% professional societies other than the IEEE. Finally, list any awards and work
+% for IEEE committees and publications. If a photograph is provided, it should
+% be of good quality, and professional-looking.
+% \end{IEEEbiography}
+
+% \begin{IEEEbiographynophoto}{Second B. Author,} photograph and biography not available at the
+% time of publication.
+% \end{IEEEbiographynophoto}
+
+% \begin{IEEEbiographynophoto}{Third C. Author Jr.} (Member, IEEE), photograph and biography not available at the
+% time of publication.
+% \end{IEEEbiographynophoto}
 
 \end{document}
