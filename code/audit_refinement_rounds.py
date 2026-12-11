@@ -1,6 +1,6 @@
 """Test whether the archived sigmoid identifies the historical refinement round count.
 
-The thesis and paper describe logistic fits to soft labels, with a weighted
+The paper describes logistic fits to soft labels, with a weighted
 average of the previous target and the probability at each round. We compare
 candidate fits on the same full-precision archived targets. The constructed
 operator weights are a counterexample fitted after seeing the targets.
