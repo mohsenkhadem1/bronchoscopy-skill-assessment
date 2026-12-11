@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{algorithmic}
 \usepackage{graphicx}
-\usepackage{tabularx}
+\usepackage{array,supertabular}
 \usepackage{algorithm,algorithmic}
 \usepackage[hidelinks]{hyperref}
 \usepackage{textcomp}
@@ -390,19 +390,15 @@ We also tested whether expert annotations could improve the threshold on the sav
 
 {The study code and data are available in the SIRG repository.\footnote{\url{https://github.com/SIRGLab/bronchoscopy-skill-assessment}} The release includes the six anonymised clinical videos, preprocessed bilateral glove windows, expert annotation intervals and trained checkpoint.} {It also provides processed phantom data for all 95 trials, raw sensor data for 52 trials, the record-level split manifest, training code and trajectory replay. The repository contains the final manuscript and the analysis code for the reported results~\cite{studyArchive}.}
 
-% Keep the full-width glossary in reading order before the bibliography.
-\twocolumn[{\begin{minipage}{\textwidth}
 \section*{{Nomenclature}}
 {Table~\ref{tab:nomenclature} lists the principal abbreviations and variables used in this study.}
 
-\par\medskip\begingroup
-\centering
+\par\begingroup
 \captionof{table}{Nomenclature}
 \label{tab:nomenclature}
 \footnotesize
 \input{tables/nomenclature}
 \par\endgroup
-\end{minipage}}]
 
 \section*{Acknowledgment}
 This work was supported by the UKRI Medical Research Council under Grants MR/T023252/1 and MR/Y011694/1 and by the Baillie Gifford Pandemic Science Hub. Clinical human data were collected under the research study \emph{A Feasibility Study of Procedural Skills Transfer in Bronchoscopy} (IRAS ID: 298512).%

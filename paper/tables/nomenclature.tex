@@ -1,10 +1,10 @@
-% Read each panel from top to bottom. Units follow the corresponding quantity.
-\begin{minipage}[t]{0.48\textwidth}
-\vspace{0pt}
-\begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
-\hline
-\textbf{Term} & \textbf{Abbreviation in full} \\
-\hline
+% Rows flow across columns in reading order, with a header on each continuation.
+\newcommand{\nomenclaturecolumns}{\hline\textbf{Term or symbol} & \textbf{Definition} \\ \hline}
+\tablefirsthead{\nomenclaturecolumns}
+\tablehead{\multicolumn{2}{@{}l}{\textit{Table~\ref{tab:nomenclature} (continued)}} \\ \nomenclaturecolumns}
+\tabletail{\hline}
+\begin{supertabular}{@{}p{0.26\columnwidth}@{\hspace{0.03\columnwidth}}>{\raggedright\arraybackslash}p{0.71\columnwidth}@{}}
+\multicolumn{2}{@{}l}{\textit{Abbreviations}} \\*
 ACGME & Accreditation Council for Graduate Medical Education \\
 AUC & Area under the curve \\
 AUROC & Area under the receiver operating characteristic curve \\
@@ -26,14 +26,7 @@ ROC & Receiver operating characteristic \\
 ST-GCN & Spatiotemporal graph convolutional network \\
 TN & True negative \\
 TP & True positive \\
-\hline
-\end{tabularx}
-
-\vspace{0.5em}
-\begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
-\hline
-\textbf{Symbol} & \textbf{Variables and notation} \\
-\hline
+\multicolumn{2}{@{}l}{\textit{Variables and notation}} \\*
 $a_j$ & Chord length to waypoint $j$ (mm) \\
 $A,\,B,\,D$ & Normalised adjacency, binary adjacency and degree matrices of the hand graph \\
 $B;\ x_B,\,z_B$ & Tip frame and its bending and longitudinal axes \\
@@ -47,15 +40,6 @@ $F_3,\,F_4$ & Excess turning angle (rad) and reversal count \\
 $F_{\Delta t},\,\Delta t$ & Discrete pose update and integration step (s) \\
 $\mathbf h$ & Unit vector from window start to end \\
 $I_i$ & Waypoint interval containing sample $i$ \\
-\hline
-\end{tabularx}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\vspace{0pt}
-\begin{tabularx}{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}
-\hline
-\textbf{Symbol} & \textbf{Variables and notation (continued)} \\
-\hline
 $J_k,\,S_k$ & Task cost of rollout $k$ before and after the importance-sampling correction \\
 $K$ & Number of sampled rollouts \\
 $N$ & Paired poses per window (features), joints per hand (network), or evaluable midpoints (Table~\ref{tab:glove_pred_metrics}) \\
@@ -79,6 +63,4 @@ $\boldsymbol\epsilon_t^k,\,\Sigma$ & Control perturbation in $(v,b,r)$ and its c
 $\theta_i$ & Angle between measured and reference tip axes (degrees) \\
 $\Phi_{\rm state}$ & Position component of the terminal cost \\
 $\otimes$ & Hamilton quaternion product \\
-\hline
-\end{tabularx}
-\end{minipage}
+\end{supertabular}
